@@ -14,11 +14,14 @@ LD=json.dumps({"@context":"https://schema.org","@graph":[
  {"@type":"Organization","@id":SITE+"/#org","name":"North Peak Recovery","url":SITE+"/",
   "description":"Helping former owners find surplus funds after a foreclosure or tax sale, nationwide.",
   "address":{"@type":"PostalAddress","streetAddress":"1873 West Traverse Parkway, Suite E 521","addressLocality":"Lehi","addressRegion":"UT","postalCode":"84043","addressCountry":"US"},
-  "areaServed":"US"},
+  "areaServed":"US",
+  "founder":[{"@type":"Person","name":"Paul Brown","jobTitle":"Co-Founder"},{"@type":"Person","name":"Keefer Brown","jobTitle":"Co-Founder"}]},
  {"@type":"WebSite","@id":SITE+"/#website","name":"North Peak Recovery","url":SITE+"/","publisher":{"@id":SITE+"/#org"},"inLanguage":"en-US"}]},separators=(',',':'))
 LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 12 9l5 8 4-6 9 16z" fill="#1f6f5c"/><circle cx="25" cy="7" r="3.5" fill="#f2b544"/></svg>'
 
-def page(path,title,desc,body,cls='',canonical=True,robots=None):
+def ld_tag(obj): return '<script type="application/ld+json">'+json.dumps(obj,separators=(',',':'),ensure_ascii=False)+'</script>'
+
+def page(path,title,desc,body,cls='',canonical=True,robots=None,ld=()):
     nav=[('/how-it-works/','How it works'),('/what-are-surplus-funds/','Surplus funds'),('/states/','States'),('/faq/','FAQ'),('/about/','About'),('/beware-of-scams/','Avoid scams')]
     navh=''.join(f'<li><a href="{h}">{t}</a></li>' for h,t in nav)
     robots_tag=f'<meta name="robots" content="{html.escape(robots)}">' if robots else ''
@@ -28,7 +31,7 @@ def page(path,title,desc,body,cls='',canonical=True,robots=None):
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
 {canon_tag}{robots_tag}<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 <link rel="stylesheet" href="/assets/site.css">
-<script type="application/ld+json">{LD}</script>
+<script type="application/ld+json">{LD}</script>{"".join(ld_tag(x) for x in ld)}
 </head><body class="{cls}"><a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap nav"><a class="logo" href="/">{LOGO} North Peak Recovery</a>
 <nav aria-label="Main"><ul>{navh}</ul></nav></div></header>
@@ -95,6 +98,16 @@ FAQS=[('What are surplus funds?','When a home sells at a foreclosure or tax sale
 ('What if the owner passed away?','Heirs or the estate may be able to claim. Tell us what you know and we’ll look into it.')]
 def faq_html(n=None):
     return ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in FAQS[:n])
+def faq_ld(path,n=None):  # FAQPage built from the same FAQS shown on the page (visible wording only)
+    return {"@context":"https://schema.org","@type":"FAQPage","@id":SITE+path+"#faq","url":SITE+path,
+     "mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a.replace('href="/','href="'+SITE+'/')}} for q,a in FAQS[:n]]}
+SERVICE_LD={"@context":"https://schema.org","@type":"Service","@id":SITE+"/#surplus-funds-recovery","name":"Foreclosure and tax sale surplus funds recovery",
+ "serviceType":"Surplus funds recovery","provider":{"@id":SITE+"/#org"},"areaServed":{"@type":"Country","name":"United States"},"url":SITE+"/",
+ "description":"Helping former owners find surplus funds after a foreclosure or tax sale, nationwide. A free look at public records, no upfront fees, and we never ask for your Social Security number to check. Licensed attorney partners handle legal filings where required."}
+LOAN_LD={"@context":"https://schema.org","@type":"Service","@id":SITE+"/loan-recovery/#service","name":"Private loan recovery for lenders",
+ "serviceType":"Non-performing private real estate loan recovery","provider":{"@id":SITE+"/#org"},"areaServed":{"@type":"Country","name":"United States"},"url":SITE+"/loan-recovery/",
+ "audience":{"@type":"BusinessAudience","audienceType":"Private money and hard money real estate lenders"},
+ "description":"Attorney-led recovery for private money and hard money real estate lenders with non-performing loans."}
 DIALOG=f'''<dialog id="stateDialog" aria-labelledby="dlgTitle"><div class="dlg"><button class="x" type="button" aria-label="Close">&times;</button>
 <h2 id="dlgTitle">Let’s see if money is waiting for you</h2><p class="small">A few details are all we need. No cost, no pressure.</p>
 <form class="lead" novalidate><input type="hidden" name="form" value="map-modal"><input type="hidden" name="state" value="">
@@ -108,13 +121,13 @@ f'''<div class="hero"><div class="wrap grid g2" style="align-items:center"><div>
 <p class="kicker">Foreclosure &amp; tax sale surplus recovery · Nationwide</p>
 <h1>Your home sold at auction. Some of that money may still be yours.</h1>
 <p class="lead">When a home sells for more than was owed, the difference is often held for the former owner, and many people are never told. We help you find out, calmly and for free.</p>
-<p><a class="btn" href="#map">Check my state</a> <a class="btn ghost" href="/how-it-works/">How it works</a></p></div>
+<p><a class="btn" href="#map">Check my state</a> <a class="btn ghost" href="/how-it-works/">How it works</a></p><p class="small">If the sale already happened, start at <a href="/surplus-funds/">After a sale</a>. If a sale is still coming up, see <a href="/what-happens-at-the-sale/">Before a sale</a>.</p></div>
 <div class="card"><h2 style="font-size:1.25rem">What to expect</h2><ul><li>A free look at public records</li><li>No upfront fees, ever</li><li>We never ask for your SSN to check</li><li>An honest answer, even if that’s “you can file this yourself”</li></ul><p class="small">Licensed attorney partners handle legal filings where required.</p></div></div></div>
 <section id="map"><div class="wrap"><h2>Where was the home sold?</h2><p>Choose a state on the map to start a quick, free check.</p>
 <div class="map-wrap">{usmap()}</div>
 <div class="card" style="margin-top:1rem"><label for="statePick">Or pick from a list</label>
 <div style="display:flex;gap:.5rem;flex-wrap:wrap"><select id="statePick" style="flex:1;min-width:14rem">{state_options()}</select><button class="btn" id="statePickGo" type="button">Start my check</button></div>
-<p class="small">Prefer not to use the map? Go to the <a href="/check-my-funds/">full form</a> or browse the <a href="/states/">list of state guides</a>.</p></div></div></section>
+<p class="small">Prefer not to use the map? Go to the <a href="/check-my-funds/">full form</a>, read <a href="/surplus-funds/">After a sale</a> or <a href="/what-happens-at-the-sale/">Before a sale</a>, or browse the <a href="/states/">list of state guides</a>.</p></div></div></section>
 <section style="background:#fff"><div class="wrap grid g2"><div><h2>What are surplus funds?</h2>
 <p>At a foreclosure or tax sale, the home is sold to pay what was owed. If bidding goes higher than the debt, costs and other liens, there’s money left over. That leftover, called <strong>surplus funds</strong>, overages or excess proceeds, usually belongs to the former owner (or heirs).</p>
 <p>The money often sits with a court, trustee or county because the notice went to an address nobody lives at anymore. Rules and deadlines vary by state and county.</p><p><a href="/what-are-surplus-funds/">Learn more about surplus funds</a></p></div><div>{EXAMPLE}</div></div></section>
@@ -123,11 +136,11 @@ f'''<div class="hero"><div class="wrap grid g2" style="align-items:center"><div>
 <section><div class="wrap grid g2"><div><h2>How we get paid</h2><p>We’re a business, and we’d rather say it plainly. We cover the cost of research and, where needed, the attorney’s filing. If the claim succeeds, our fee comes out of the recovered funds at the rate in your written agreement. If it doesn’t succeed, you owe nothing.</p>
 <p>Some states cap or restrict these fees, and some don’t allow them at certain times. We follow the rules where your home was sold. And if your claim is simple enough to file on your own, we’ll tell you.</p></div>
 <div><h2>Common questions</h2>{faq_html(3)}<p><a href="/faq/">See all questions</a></p></div></div></section>
-<section style="background:#e7f3ee"><div class="wrap"><h2>Ready when you are</h2><p>No countdowns, no pressure. If you’d like us to look, it takes about two minutes.</p><a class="btn" href="/check-my-funds/">Check for my funds</a></div></section>
-{DIALOG}''')
+<section style="background:#e7f3ee"><div class="wrap"><h2>Ready when you are</h2><p>No countdowns, no pressure. If you’d like us to look, it takes about two minutes.</p><p><a class="btn" href="/check-my-funds/">Check for my funds</a></p><p class="small">Or open <a href="/surplus-funds/">After a sale</a> or <a href="/what-happens-at-the-sale/">Before a sale</a>.</p></div></section>
+{DIALOG}''',ld=(SERVICE_LD,faq_ld('/',3)))
 
-def simple(path,title,desc,h1,inner,lead=''):
-    page(path,title,desc,f'<div class="hero"><div class="wrap"><h1>{h1}</h1>{f"<p class=lead>{lead}</p>" if lead else ""}</div></div><section><div class="wrap">{inner}</div></section>')
+def simple(path,title,desc,h1,inner,lead='',ld=()):
+    page(path,title,desc,f'<div class="hero"><div class="wrap"><h1>{h1}</h1>{f"<p class=lead>{lead}</p>" if lead else ""}</div></div><section><div class="wrap">{inner}</div></section>',ld=ld)
 
 simple('/how-it-works/','How it works | North Peak Recovery','Our simple four-step process for recovering foreclosure and tax sale surplus funds.','How it works',
  how_cards()+'''<div class="grid g2" style="margin-top:1.5rem"><div class="card"><h3>What we’ll ask for later (not to check)</h3><ul><li>Photo ID</li><li>Proof you owned the home (deed, mortgage or tax records; we can often find these)</li><li>The county’s claim forms, often notarized</li><li>For heirs: death certificate and estate documents</li></ul></div>
@@ -165,7 +178,7 @@ simple('/about/','About | North Peak Recovery','Who we are and why we do this wo
 <h2>What we believe</h2><ul><li>You deserve the plain truth, including that you can often file yourself.</li><li>No pressure, no countdown timers, no upfront fees.</li><li>Follow every state’s rules, every time.</li></ul></div>
 <div class="card"><h3>Our team</h3><p>Paul Brown, Co-Founder<br>Keefer Brown, Co-Founder</p><h3>Attorney partners</h3><p>North Peak Recovery works with many attorney partners, depending on the state and county, so they aren’t listed individually.</p></div></div>''')
 
-simple('/faq/','FAQ | North Peak Recovery','Answers to common questions about surplus funds recovery.','Frequently asked questions',faq_html()+'<p style="margin-top:1rem"><a class="btn" href="/check-my-funds/">Start a free check</a></p>')
+simple('/faq/','FAQ | North Peak Recovery','Answers to common questions about surplus funds recovery.','Frequently asked questions',faq_html()+'<p style="margin-top:1rem"><a class="btn" href="/check-my-funds/">Start a free check</a></p>',ld=(faq_ld('/faq/'),))
 
 simple('/check-my-funds/','Check my funds | North Peak Recovery','A free, no-obligation check for foreclosure or tax sale surplus funds.','Let’s see if money is waiting for you',
  f'<div class="grid g2"><div class="card">{lead_form("c")}</div><div><h2>What happens next</h2>{how_cards().replace("g4","")}</div></div>','About two minutes. No cost, no pressure.')
@@ -192,7 +205,7 @@ f'''<div class="hero"><div class="wrap"><p class="kicker">For private &amp; hard
 <label for="l-s">Loan status</label><select id="l-s" name="loan_status"><option>Past due</option><option>Matured, unpaid</option><option>In foreclosure</option><option>Post-sale deficiency</option><option>Other</option></select>
 <label for="l-d">Anything else we should know?</label><textarea id="l-d" name="details" rows="3"></textarea>
 <div class="check"><label><input type="checkbox" name="consent" value="yes" required><span>I confirm this is a business-purpose loan and agree to be contacted about it.</span></label></div>
-<p class="err" aria-live="polite"></p><button class="btn" type="submit">Submit for review</button></form></div></section>''','lender')
+<p class="err" aria-live="polite"></p><button class="btn" type="submit">Submit for review</button></form></div></section>''','lender',ld=(LOAN_LD,))
 
 legal=lambda t:t
 simple('/privacy/','Privacy Policy | North Peak Recovery','How we collect and use information.','Privacy Policy',legal(f'<p>We collect the information you submit (name, contact details, property details) to research and respond to your inquiry. We do not sell your personal information. We use service providers (e.g., hosting, CRM) to operate. Phone and text contact happens only with your consent; reply STOP to opt out.</p>'))
@@ -203,7 +216,7 @@ page('/404.html','Page not found | North Peak Recovery','Page not found.','<div 
 # /surplus-funds/ and /what-happens-at-the-sale/ are hand-authored static pages.
 # Include them in the sitemap and llms.txt, but do not overwrite those HTML files from this script.
 # sitemap + robots
-urls=['/','/how-it-works/','/what-are-surplus-funds/','/states/','/about/','/faq/','/check-my-funds/','/surplus-funds/','/what-happens-at-the-sale/','/beware-of-scams/','/loan-recovery/','/privacy/','/terms/','/disclosures/']+[f'/states/{s["slug"]}/' for s in STATES]
+urls=['/','/how-it-works/','/what-are-surplus-funds/','/states/','/about/','/faq/','/check-my-funds/','/surplus-funds/','/what-happens-at-the-sale/','/beware-of-scams/','/loan-recovery/','/privacy/','/terms/','/disclosures/']+[f'/states/{s["slug"]}/' for s in STATES]+['/llms.txt','/llms-full.txt']
 open(os.path.join(ROOT,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{SITE}{u}</loc></url>' for u in urls)+'</urlset>\n')
 BOTS=['GPTBot','OAI-SearchBot','ChatGPT-User','ClaudeBot','Claude-SearchBot','Claude-User','PerplexityBot','Perplexity-User','Google-Extended','Googlebot','Applebot','Applebot-Extended','Bingbot','Amazonbot','Amzn-SearchBot','DuckAssistBot','meta-externalagent','CCBot']
 open(os.path.join(ROOT,'robots.txt'),'w').write('User-agent: *\nAllow: /\n\n'+''.join(f'User-agent: {b}\nAllow: /\n\n' for b in BOTS)+f'Sitemap: {SITE}/sitemap.xml\n')
@@ -221,10 +234,71 @@ PAGES=[('/how-it-works/','How it works','Our simple four-step process for recove
 ('/loan-recovery/','Private loan recovery for lenders','Attorney-led recovery for private money and hard money real estate lenders with non-performing loans.')]
 L=['# North Peak Recovery','','> If your home sold at a foreclosure or tax auction for more than you owed, money may be waiting for you. Free, no-pressure check, nationwide.','',
 'North Peak Recovery (northpeakrecovery.com) helps former owners find surplus funds after a foreclosure or tax sale, nationwide. At a foreclosure or tax sale, the home is sold to pay what was owed. If bidding goes higher than the debt, costs and other liens, the money left over, called surplus funds, overages or excess proceeds, usually belongs to the former owner (or heirs).','',
-'- A free look at public records.','- No upfront fees. If the claim succeeds, the fee comes out of the recovered funds at the rate in the written agreement. If it does not succeed, the owner owes nothing.','- North Peak Recovery never asks for a Social Security number to check.','- You can often file a claim yourself, at no cost, and we will say so when that is the case.','- Some states cap or restrict these fees. We follow the rules where the home was sold.','',
+'- A free look at public records.','- No upfront fees. If the claim succeeds, the fee comes out of the recovered funds at the rate in the written agreement. If it does not succeed, the owner owes nothing.','- North Peak Recovery never asks for a Social Security number to check.','- You can often file a claim yourself, at no cost, and we will say so when that is the case.','- Some states cap or restrict these fees. We follow the rules where the home was sold.','- Surplus funds guides for all 50 states and DC.','',
 'North Peak Recovery is not a law firm and is not a government agency. Legal work is performed by independent licensed attorneys. Co-founders: Paul Brown and Keefer Brown. Mailing address: 1873 West Traverse Parkway, Suite E 521, Lehi, Utah 84043.','','## Main pages','',f'- [Home]({SITE}/): Surplus funds after a foreclosure or tax sale.']
 L+=[f'- [{t}]({SITE}{u}): {d}' for u,t,d in PAGES]
+L+=[f'- [Full plain-text guide]({SITE}/llms-full.txt): The substance of the main pages in one file: how it works, surplus funds basics, before and after a sale, FAQs, scam warning signs, state notes and disclosures.']
 L+=['','## State guides','']+[f'- [{x["name"]} surplus funds recovery]({SITE}/states/{x["slug"]}/)' for x in STATES]
 L+=['','## Legal','',f'- [Privacy Policy]({SITE}/privacy/)',f'- [Terms of Use]({SITE}/terms/)',f'- [Disclosures]({SITE}/disclosures/)','',f'Sitemap: {SITE}/sitemap.xml','']
 open(os.path.join(ROOT,'llms.txt'),'w').write('\n'.join(L))
+
+# llms-full.txt: the visible text of the main pages, converted to markdown (forms, maps and buttons skipped)
+from html.parser import HTMLParser
+class MD(HTMLParser):
+    SKIP={'form','svg','select','dialog','script','style','button','template','label'}
+    def __init__(s):
+        super().__init__(convert_charrefs=True); s.out=[]; s.cur=''; s.skip=0; s.pre=''; s.href=None; s.btn=0; s.step=False
+    def flush(s):
+        t=' '.join(s.cur.split())
+        if t: s.out.append(s.pre+t)
+        s.cur=''; s.pre=''
+    def handle_starttag(s,tag,a):
+        a=dict(a)
+        if s.skip or tag in s.SKIP: s.skip+=tag in s.SKIP; return
+        if tag=='a' and 'btn' in (a.get('class') or ''): s.btn+=1; return
+        if tag=='div' and 'step' in (a.get('class') or '').split(): s.step=True; return  # step numbers 1-4
+        if tag=='span': s.cur+=' '
+        if tag in ('h1','h2','h3','h4','p','li','summary','div','article','section','details','tr','br','ul','ol','dt','dd'):
+            s.flush()
+            s.pre={'h1':'# ','h2':'## ','h3':'### ','h4':'#### ','summary':'### ','li':'- '}.get(tag,'')
+        if tag=='a':
+            h=a.get('href') or ''
+            s.href=SITE+h if h.startswith('/') else (h if h.startswith('http') else None); s.cur+=('[' if s.href else '')
+    def handle_endtag(s,tag):
+        if tag in s.SKIP and s.skip: s.skip-=1; return
+        if s.skip: return
+        if tag=='a' and s.btn: s.btn-=1; return
+        if tag=='div' and s.step: s.step=False; return
+        if tag=='a' and s.href: s.cur+=f']({s.href})'; s.href=None; return
+        if tag in ('h1','h2','h3','h4','p','li','summary','div','article','section','details','tr','ul','ol','dt','dd'): s.flush()
+    def handle_data(s,d):
+        if not s.skip and not s.btn and not s.step: s.cur+=d
+def page_md(path,title=''):
+    src=open(os.path.join(ROOT,path.strip('/'),'index.html') if path!='/' else os.path.join(ROOT,'index.html')).read()
+    main=src.split('<main id="main">',1)[1].split('</main>',1)[0]
+    m=MD(); m.feed(main); m.flush()
+    out=''
+    for l in m.out:
+        if l.startswith('# '):
+            l=l[2:]  # page headline stays as plain text under the "## <page>" heading
+            if l==title: continue
+        elif l.startswith('#'): l='#'+l  # demote headings one level under the page heading
+        out+=('\n' if l.startswith('- ') and out.endswith(('\n- ',)) or (l.startswith('- ') and out.rsplit('\n',1)[-1].startswith('- ')) else '\n\n')+l
+    return out.strip()
+FULL=[('/','Home'),('/how-it-works/','How it works'),('/what-are-surplus-funds/','What are surplus funds?'),('/surplus-funds/','After a sale'),
+ ('/what-happens-at-the-sale/','Before a sale'),('/faq/','FAQ'),('/beware-of-scams/','How to avoid surplus funds scams'),('/about/','About'),
+ ('/loan-recovery/','Private loan recovery for lenders'),('/disclosures/','Disclosures'),('/terms/','Terms of Use'),('/privacy/','Privacy Policy')]
+F=['# North Peak Recovery: full guide','',L[2],'',
+ f'This file collects the text of the main pages of {SITE}/ in plain markdown so AI assistants and search tools can read it in one place. The short summary is at {SITE}/llms.txt. Page text is copied from the site; forms, the map and buttons are left out. This is general information, not legal advice.','',
+ '## Key facts','']+[l for l in L[6:12]]+['',L[13],'']
+for u,t in FULL:
+    F+=[f'## {t}','',f'Source: {SITE}{u}','',page_md(u,t),'']
+F+=['## State notes','',f'Surplus funds guides for all 50 states and DC are at {SITE}/states/. Each state page says: "After the sale, the extra money is typically held by the foreclosure trustee, the clerk of court, or a county office until someone with a valid claim comes forward. Notices are often mailed to the old address, so many people never hear about it." Where we have a specific note on a state\'s rules, it is below. Summary only, not legal advice. Laws change; we confirm current rules on every file.','']
+for x in STATES:
+    if x.get('note'):
+        nt=MD(); nt.feed('<p>'+x['note']['text']+'</p>'); nt.flush()
+        F+=[f'### {x["name"]}','',' '.join(nt.out),'',f'Source: {x["note"]["source"]}. State guide: {SITE}/states/{x["slug"]}/','']
+F+=['## Legal note','','North Peak Recovery is not a law firm and is not a government agency. Legal work is performed by independent licensed attorneys. You can always file a claim yourself, at no cost.','',
+ 'North Peak Recovery, 1873 West Traverse Parkway, Suite E 521, Lehi, Utah 84043.','']
+open(os.path.join(ROOT,'llms-full.txt'),'w').write('\n'.join(F))
 print('built',len(urls),'urls')
