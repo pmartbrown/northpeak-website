@@ -39,6 +39,9 @@
   var docMod=document.getElementById('lr-doc-mod');
   var docNote=document.getElementById('lr-doc-note');
   var filterNote=document.getElementById('lr-addon-filter-note');
+  var titleIncluded=document.getElementById('lr-title-included');
+  var bgIncluded=document.getElementById('lr-bg-included');
+  var docIncluded=document.getElementById('lr-doc-included');
   var userTier={background:'basic',docprep:'customized',recording:'erecording',litigation:'handoff'};
   var BG_NOTE_DEFAULT='Basic dropped from $280. Basic is already included in Essential, Plus, and Full; the standalone option is for a la carte buyers.';
   var DOC_NOTE_DEFAULT='Demand letters, notices of default, and payoff statements are already covered by those add-ons. Use this for customized agreements or complex recorded instruments.';
@@ -104,6 +107,9 @@
     el.hidden=!!hide;
     if(hide)deselectAddon(id);
   }
+  function setIncludedBadge(el,show){
+    if(el)el.hidden=!show;
+  }
   function refreshTierCard(card,amtEl,modEl,modText){
     var pill=selectedTier(card);
     if(amtEl)amtEl.textContent=pillPriceText(pill);
@@ -130,8 +136,9 @@
     if(titleAmt)titleAmt.textContent=packaged?'$100':'$150';
     if(titleMod)titleMod.textContent=packaged?'$100 Extra / Refreshed Title & Lien Check':'$150 standalone · $100 when added to a package';
     if(titleCopy)titleCopy.textContent=packaged
-      ?'An extra property, extra county, or refreshed review of available records to identify lien position and senior encumbrances. The package already includes the standard title/lien check.'
+      ?'Your selected package already includes 1 title & lien check — add this only for an extra property or later refresh.'
       :'Review of available records to identify lien position and senior encumbrances. When a core package is selected, this add-on covers an extra property, extra county, or refresh at $100. Standalone is $150.';
+    setIncludedBadge(titleIncluded,packaged);
   }
   function applyAddonFilters(){
     var packaged=hasCorePackage();
@@ -179,6 +186,7 @@
       refreshTierCard(bg,bgAmt,bgMod,'Standalone Basic $195 · Expanded $450 · Comprehensive $650+');
       if(bgNote)bgNote.textContent=BG_NOTE_DEFAULT;
     }
+    setIncludedBadge(bgIncluded,packaged);
     if(core==='full'){
       refreshTierCard(doc,docAmt,docMod,'Complex / Recorded Instrument $650+');
       if(docNote)docNote.textContent='Customized Agreement is included in Full — Complex / Recorded Instrument remains available.';
@@ -186,6 +194,7 @@
       refreshTierCard(doc,docAmt,docMod,'Customized Agreement $450 · Complex / Recorded Instrument $650+');
       if(docNote)docNote.textContent=DOC_NOTE_DEFAULT;
     }
+    setIncludedBadge(docIncluded,core==='full');
     if(filterNote)filterNote.hidden=!packaged;
   }
   function addonInfo(id){
