@@ -229,7 +229,7 @@ LOAN_FONTS='''<link rel="preconnect" href="https://fonts.googleapis.com"><link r
 LOAN_NAV=''.join(f'<li><a href="{h}">{t}</a></li>' for h,t in [('/how-it-works/','How it works'),('/what-are-surplus-funds/','Surplus funds'),('/states/','States'),('/faq/','FAQ'),('/about/','About'),('/beware-of-scams/','Avoid scams')])
 LOAN_HEADER=f'''<header class="lr-header"><div class="lr-wrap lr-nav"><a class="lr-logo" href="/">{LOGO} North Peak Recovery</a>
 <nav aria-label="Main"><ul>{LOAN_NAV}<li><a href="/loan-recovery/" aria-current="page">Loan Recovery</a></li></ul></nav>
-<a class="lr-btn lr-btn-primary lr-header-cta lr-book-link" data-anchor="#book-with-keefer" href="#book-with-keefer">Book with Keefer</a></div></header>'''
+<a class="lr-btn lr-btn-book lr-header-cta lr-book-link" data-anchor="#book-with-keefer" href="#book-with-keefer">Book with Keefer</a></div></header>'''
 LOAN_FOOTER='''<footer class="lr-footer"><div class="lr-wrap lr-footer-grid">
 <div><strong>North Peak Recovery</strong><br>Helping private and hard money lenders recover stalled business-purpose real estate loans, and helping former owners find surplus funds after a foreclosure or tax sale, nationwide.<br>1873 West Traverse Parkway, Suite E 521<br>Lehi, Utah 84043</div>
 <div><a href="/check-my-funds/">Check my funds</a><br><a href="/states/">State guides</a><br><a href="/beware-of-scams/">How to avoid scams</a><br><a href="/loan-recovery/">For private lenders</a></div>
@@ -243,7 +243,7 @@ def loan_recovery_body():
 <p class="lr-hero-kicker">For private &amp; hard money lenders · Nationwide</p>
 <h1>Turn a Stalled Private Real Estate Loan Into a Clear Recovery Plan</h1>
 <p class="lead">Unresponsive borrower, missed payments, or a senior lien threatening your position? Pick a flat-fee starting point or full recovery workflow and walk through your file with Keefer.</p>
-<div class="lr-hero-actions"><a class="lr-btn lr-btn-white lr-book-link" data-anchor="#book-with-keefer" href="#book-with-keefer">Book Free 15-Min File Review</a> <a class="lr-btn lr-btn-ghost-light" href="#package-builder">Build Your Package ↓</a></div>
+<div class="lr-hero-actions"><a class="lr-btn lr-btn-book lr-book-link" data-anchor="#book-with-keefer" href="#book-with-keefer">Book Free 15-Min File Review</a> <a class="lr-btn lr-btn-white" href="#package-builder">Build Your Package ↓</a></div>
 </div>
 <aside class="lr-snap" aria-label="How an engagement works">
 <h2>How an engagement works</h2>
@@ -476,7 +476,7 @@ def loan_recovery_body():
 </div>
 <div class="check"><label><input type="checkbox" name="consent" value="yes" required><span>I confirm this is a business-purpose loan and agree to be contacted about it.</span></label></div>
 <p class="err" aria-live="polite"></p>
-<button class="lr-btn lr-btn-primary lr-btn-block" type="submit">Send Selection &amp; Book Call with Keefer</button>
+<button class="lr-btn lr-btn-book lr-btn-block" type="submit">Send Selection &amp; Book Call with Keefer</button>
 <p class="small lr-form-help">Confidential. Your current package selection is attached automatically. Nothing is charged on this page.</p>
 </form>
 </div>
@@ -488,11 +488,11 @@ def loan_recovery_body():
 <p class="lr-sum-notes" id="lr-book-notes">Public rates. Nothing is charged on this page.</p>
 <div class="lr-next"><p>What happens next</p><ol><li>Keefer reviews your file notes</li><li>Free 15-min intake call</li><li>Written agreement before work starts</li></ol></div>
 <div id="lr-booking-live" hidden>
-<p><a class="lr-btn lr-btn-white lr-btn-block lr-book-link" id="lr-book-btn" data-fallback="mail" href="#book-with-keefer">Pick a Time with Keefer — Free Initial Intake Consult</a></p>
+<p><a class="lr-btn lr-btn-book lr-btn-block lr-book-link" id="lr-book-btn" data-fallback="mail" href="#book-with-keefer">Pick a Time with Keefer — Free Initial Intake Consult</a></p>
 <div id="lr-book-embed" class="lr-book-embed" hidden></div>
 </div>
 <div id="lr-booking-email">
-<p><a class="lr-btn lr-btn-white lr-btn-block" id="lr-email-btn" href="mailto:keefer@northpeakrecovery.com">Email This Selection &amp; Request a Time with Keefer</a></p>
+<p><a class="lr-btn lr-btn-book lr-btn-block" id="lr-email-btn" href="mailto:keefer@northpeakrecovery.com">Email This Selection &amp; Request a Time with Keefer</a></p>
 <p class="small" style="color:#94A3B8">Opens your email app with the selected package, estimated total, and file details already filled in.</p>
 </div>
 <p class="lr-copy-row"><button type="button" id="lr-copy">Copy Selection Summary</button></p>
@@ -504,7 +504,7 @@ def loan_recovery_body():
 <div class="lr-tray" id="lr-tray" hidden>
 <div class="lr-wrap lr-tray-inner">
 <div class="lr-tray-copy"><p id="lr-tray-sel">No package selected yet</p><p id="lr-tray-total" class="lr-tray-total">Estimated upfront: —</p></div>
-<a class="lr-btn lr-book-link" id="lr-tray-cta" data-anchor="#book-with-keefer" href="#book-with-keefer">Book Your Call with Keefer</a>
+<a class="lr-btn lr-btn-book lr-book-link" id="lr-tray-cta" data-anchor="#book-with-keefer" href="#book-with-keefer">Book Your Call with Keefer</a>
 </div></div>'''
 
 page('/loan-recovery/','Private loan recovery for lenders | North Peak Recovery',LOAN_DESC,
