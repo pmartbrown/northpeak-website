@@ -553,7 +553,179 @@
     if(bookLive)bookLive.hidden=true;
     if(bookEmail)bookEmail.hidden=false;
   }
+
+  // ---- Square checkout, pre-filled links, paid banner (Dec 2026) ----
+  var CHECKOUT_PATH='/api/checkout';
+  var payBtn=document.getElementById('lr-pay-btn');
+  var payNote=document.getElementById('lr-pay-note');
+  var copyLinkBtn=document.getElementById('lr-copy-link');
+  var copyLinkStatus=document.getElementById('lr-copy-link-status');
+  var paidBanner=document.getElementById('lr-paid-banner');
+  var payBusy=false;
+
+  function addonToken(id){
+    var el=addonEl(id);
+    if(id==='demand'){var n=extraCount();return n>0?'demand:'+n:'demand'}
+    if(el&&el.getAttribute('data-tiered')==='1'){
+      var pill=selectedTier(el);
+      var tier=pill?pill.getAttribute('data-tier'):'';
+      return tier?id+':'+tier:id;
+    }
+    return id;
+  }
+  function selectionParams(){
+    var sel=selection();
+    var params=[];
+    if(sel.core)params.push('pkg='+encodeURIComponent(sel.core.id));
+    else if(sel.strategy&&!sel.addons.length)params.push('pkg=strategy');
+    else if(sel.skip||sel.addons.length||sel.strategy)params.push('pkg=none');
+    var adds=sel.addons.map(function(a){return addonToken(a.id)});
+    if(sel.strategy&&!(params[0]==='pkg=strategy'))adds.unshift('strategy');
+    if(adds.length)params.push('addons='+adds.map(encodeURIComponent).join(','));
+    return params;
+  }
+  function selectionLink(){
+    var params=selectionParams();
+    return location.origin+'/loan-recovery/'+(params.length?'?'+params.join('&'):'')+'#book-with-keefer';
+  }
+  function checkoutPayload(form){
+    var sel=selection();
+    var fd=new FormData(form);
+    var adds=sel.addons.map(function(a){
+      var t=addonToken(a.id);
+      var parts=t.split(':');
+      var o={id:parts[0]};
+      if(parts[1]){if(/^\d+$/.test(parts[1]))o.extra=parseInt(parts[1],10);else o.tier=parts[1]}
+      return o;
+    });
+    return {
+      name:String(fd.get('name')||'').trim(),
+      email:String(fd.get('email')||'').trim(),
+      phone:String(fd.get('phone')||'').trim(),
+      company:String(fd.get('company')||''),
+      lending_entity:String(fd.get('lending_entity')||'').trim(),
+      state:String(fd.get('state')||''),
+      balance:String(fd.get('balance')||'').trim(),
+      loan_status:String(fd.get('loan_status')||''),
+      notes:String(fd.get('details')||'').trim(),
+      consent:fd.get('consent')==='yes'?'yes':'',
+      packageId:sel.core?sel.core.id:'none',
+      strategy:!!sel.strategy,
+      addons:adds
+    };
+  }
+  function needsQuote(sel){
+    return !!(sel.plus||sel.quoted||sel.hourly||sel.county);
+  }
+  function updatePay(){
+    if(!payBtn)return;
+    var sel=selection();
+    var label='Pay Now & Start';
+    var note='';
+    var enabled=false;
+    if(!hasSelection(sel)||(!sel.core&&!sel.strategy&&!sel.addons.length)){
+      note='Choose a package or fixed-price add-on to pay online, or send your details for a free file review.';
+    }else if(needsQuote(sel)){
+      label='Pay Now & Start — quote needed';
+      note='Your selection includes quoted, “+”, or hourly items that need a quick review first. Use “Send Selection & Book Call with Keefer” and we’ll confirm the exact price before any payment.';
+    }else if(!(sel.total>0)){
+      note='Choose a package or fixed-price add-on to pay online.';
+    }else{
+      enabled=true;
+      label='Pay Now & Start ('+money(sel.total)+')';
+      if(sel.contingency)note='You pay the $699 upfront fee only. The Full package contingency is never charged upfront.';
+    }
+    payBtn.textContent=payBusy?'Opening secure checkout…':label;
+    payBtn.disabled=payBusy||!enabled;
+    payBtn.setAttribute('aria-disabled',payBtn.disabled?'true':'false');
+    if(payNote){
+      if(note){payNote.textContent=note;payNote.hidden=false}else{payNote.textContent='';payNote.hidden=true}
+    }
+  }
+  var baseRenderSummary=renderSummary;
+  renderSummary=function(){baseRenderSummary();updatePay()};
+
+  if(payBtn)payBtn.addEventListener('click',function(){
+    var form=document.querySelector('form.lead');
+    if(!form||payBusy)return;
+    var err=form.querySelector('.err');if(err)err.textContent='';
+    renderSummary();
+    if(payBtn.disabled)return;
+    if(!form.checkValidity()){form.reportValidity();return}
+    payBusy=true;updatePay();
+    fetch(API_BASE+CHECKOUT_PATH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(checkoutPayload(form)),credentials:'same-origin'})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}}).catch(function(){return {ok:false,d:{}}})})
+      .then(function(res){
+        if(res.ok&&res.d&&res.d.checkoutUrl){window.location.href=res.d.checkoutUrl;return}
+        throw res.d||{};
+      }).catch(function(d){
+        payBusy=false;updatePay();
+        var msg=(d&&d.message)||'Something went wrong starting secure checkout. Please try again, or email keefer@northpeakrecovery.com.';
+        if(d&&d.error==='invalid'&&d.fields)msg='Please check your name, email, phone, and the consent box, then try again.';
+        if(err)err.textContent=msg;
+      });
+  });
+
+  function copyText(text,done,fail){
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text,done,fail)});return}
+    fallbackCopy(text,done,fail);
+  }
+  function fallbackCopy(text,done,fail){
+    var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    ta.remove();
+    if(ok)done();else fail();
+  }
+  if(copyLinkBtn)copyLinkBtn.addEventListener('click',function(){
+    var link=selectionLink();
+    copyText(link,function(){
+      if(copyLinkStatus)copyLinkStatus.textContent='Link copied!';
+      setTimeout(function(){if(copyLinkStatus&&copyLinkStatus.textContent==='Link copied!')copyLinkStatus.textContent=''},2500);
+    },function(){
+      if(copyLinkStatus)copyLinkStatus.textContent='Copy failed. Link: '+link;
+    });
+  });
+
+  function applyUrlSelection(){
+    var q=new URLSearchParams(location.search);
+    if(q.get('paid')==='1'&&paidBanner){
+      paidBanner.hidden=false;
+      try{paidBanner.focus({preventScroll:true})}catch(e){}
+    }
+    var pkg=(q.get('pkg')||'').toLowerCase();
+    var adds=(q.get('addons')||'').split(',').map(function(s){return s.trim().toLowerCase()}).filter(Boolean);
+    if(!pkg&&!adds.length)return false;
+    if(pkg==='essential'||pkg==='plus'||pkg==='full'||pkg==='skip'||pkg==='none'){
+      state.core=null;setCore(pkg==='none'?'skip':pkg,false);
+    }else if(pkg==='strategy'){
+      setStrategy(true,false);
+    }
+    adds.forEach(function(tok){
+      var parts=tok.split(':');
+      var id=parts[0];
+      if(id==='strategy'){setStrategy(true,false);return}
+      var el=addonEl(id);if(!el)return;
+      if(parts[1]&&id==='demand'&&/^\d+$/.test(parts[1])){
+        var n=Math.max(0,Math.min(20,parseInt(parts[1],10)||0));
+        if(demandExtra)demandExtra.value=String(n);
+        if(demandOut)demandOut.textContent=String(n);
+      }else if(parts[1]&&el.getAttribute('data-tiered')==='1'){
+        var pill=el.querySelector('.lr-pill[data-tier="'+parts[1].replace(/[^a-z0-9-]/g,'')+'"]');
+        if(pill&&!pill.hidden){
+          userTier[id]=parts[1];
+          el.querySelectorAll('.lr-pill').forEach(function(p){p.classList.toggle('is-on',p===pill)});
+        }
+      }
+      setAddon(id,true);
+    });
+    applyAddonFilters();
+    renderSummary();
+    return true;
+  }
+
   if(demandOut)demandOut.textContent=String(extraCount());
   applyAddonFilters();
   renderSummary();
+  if(applyUrlSelection()&&location.hash!=='#book-with-keefer'&&new URLSearchParams(location.search).get('paid')!=='1'){scrollToId('book-with-keefer')}
 })();

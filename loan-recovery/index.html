@@ -5,13 +5,14 @@
 <link rel="canonical" href="https://northpeakrecovery.com/loan-recovery/"><meta property="og:title" content="Private loan recovery for lenders | North Peak Recovery"><meta property="og:description" content="Recovery packages for private money and hard money real estate lenders with non-performing loans. North Peak Recovery is not a law firm; licensed attorneys handle litigation and enforcement.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/loan-recovery.css?v=7">
+<link rel="stylesheet" href="/assets/loan-recovery.css?v=8">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://northpeakrecovery.com/#org","name":"North Peak Recovery","url":"https://northpeakrecovery.com/","description":"Helping former owners find surplus funds after a foreclosure or tax sale, nationwide.","address":{"@type":"PostalAddress","streetAddress":"1873 West Traverse Parkway, Suite E 521","addressLocality":"Lehi","addressRegion":"UT","postalCode":"84043","addressCountry":"US"},"areaServed":"US","founder":[{"@type":"Person","name":"Paul Brown","jobTitle":"Co-Founder"},{"@type":"Person","name":"Keefer Brown","jobTitle":"Co-Founder"}]},{"@type":"WebSite","@id":"https://northpeakrecovery.com/#website","name":"North Peak Recovery","url":"https://northpeakrecovery.com/","publisher":{"@id":"https://northpeakrecovery.com/#org"},"inLanguage":"en-US"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","@id":"https://northpeakrecovery.com/loan-recovery/#service","name":"Private loan recovery for lenders","serviceType":"Non-performing private real estate loan recovery","provider":{"@id":"https://northpeakrecovery.com/#org"},"areaServed":{"@type":"Country","name":"United States"},"url":"https://northpeakrecovery.com/loan-recovery/","audience":{"@type":"BusinessAudience","audienceType":"Private money and hard money real estate lenders"},"description":"Recovery packages for private money and hard money real estate lenders with non-performing loans. North Peak Recovery is not a law firm; licensed attorneys handle litigation and enforcement.","hasOfferCatalog":{"@type":"OfferCatalog","name":"Private loan recovery packages","itemListElement":[{"@type":"Offer","name":"Essential","price":"220","priceCurrency":"USD","description":"$220 flat, no contingency. Front-end due diligence so you know where you stand before deciding next steps."},{"@type":"Offer","name":"Plus","price":"380","priceCurrency":"USD","description":"$380 flat, no contingency. Everything in Essential, plus one formal demand letter and 12 months of senior foreclosure monitoring."},{"@type":"Offer","name":"Full","price":"699","priceCurrency":"USD","description":"$699 upfront plus contingency. Everything in Plus, plus North Peak runs the full recovery workflow toward repayment, forbearance, or settlement. Lawsuits, court filings, and legal representation are not included."},{"@type":"Offer","name":"45-Min Strategy Session & Written Action Plan","price":"495","priceCurrency":"USD","description":"A structured 45-minute strategy call and written action plan. Basic 15-minute intake file reviews remain free."}]}}</script>
 </head><body class="lender"><a class="skip" href="#main">Skip to content</a>
 <header class="lr-header"><div class="lr-wrap lr-nav"><a class="lr-logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 12 9l5 8 4-6 9 16z" fill="#1f6f5c"/><circle cx="25" cy="7" r="3.5" fill="#f2b544"/></svg> North Peak Recovery</a>
 <nav aria-label="Main"><ul><li><a href="/how-it-works/">How it works</a></li><li><a href="/what-are-surplus-funds/">Surplus funds</a></li><li><a href="/states/">States</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/about/">About</a></li><li><a href="/beware-of-scams/">Avoid scams</a></li><li><a href="/loan-recovery/" aria-current="page">Loan Recovery</a></li></ul></nav>
 <a class="lr-btn lr-btn-book lr-header-cta lr-book-link" data-anchor="#book-with-keefer" href="#book-with-keefer">Book Free 15-Min File Review</a></div></header>
-<main id="main"><div class="lr-hero"><div class="lr-wrap-hero lr-hero-grid">
+<main id="main"><div id="lr-paid-banner" class="lr-paid-banner" role="status" tabindex="-1" hidden><div class="lr-wrap"><p><strong>Payment received — thank you!</strong> Keefer and our team have your order details and will follow up shortly with your written agreement and next steps. Questions? Email <a href="mailto:keefer@northpeakrecovery.com">keefer@northpeakrecovery.com</a>.</p></div></div>
+<div class="lr-hero"><div class="lr-wrap-hero lr-hero-grid">
 <div>
 <p class="lr-hero-kicker">For private &amp; hard money lenders · Nationwide</p>
 <h1>Turn a Stalled Private Real Estate Loan Into a Clear Recovery Plan</h1>
@@ -385,10 +386,14 @@
 <div class="lr-field full"><label for="l-co">Company / lending entity</label><input id="l-co" name="lending_entity" autocomplete="organization"></div>
 <div class="lr-field full"><label for="l-d">Notes</label><textarea id="l-d" name="details" rows="3" placeholder="Anything else Keefer should know about the file?"></textarea></div>
 </div>
-<div class="check"><label><input type="checkbox" name="consent" value="yes" required><span>I confirm this is a business-purpose loan and agree to be contacted about it.</span></label></div>
+<div class="check"><label><input type="checkbox" name="consent" value="yes" required><span>I confirm this is a business-purpose loan, agree to be contacted about it, and agree to the <a href="/terms/" target="_blank" rel="noopener">Terms</a>.</span></label></div>
 <p class="err" aria-live="polite"></p>
+<div class="lr-form-actions">
 <button class="lr-btn lr-btn-book lr-btn-block" type="submit">Send Selection &amp; Book Call with Keefer</button>
-<p class="small lr-form-help">Confidential. Your current package selection is attached automatically. Nothing is charged on this page.</p>
+<button class="lr-btn lr-btn-pay lr-btn-block" type="button" id="lr-pay-btn" disabled>Pay Now &amp; Start</button>
+</div>
+<p class="small lr-pay-note" id="lr-pay-note" aria-live="polite" hidden></p>
+<p class="small lr-form-help">Confidential. Your current package selection is attached automatically. <strong>Send Selection &amp; Book Call with Keefer</strong> requests a free file review and charges nothing. <strong>Pay Now &amp; Start</strong> takes you to secure Square card checkout for fixed-price items only; quoted, “+”, and hourly items need a quick review first. The Full package’s contingency is never charged upfront. A written service agreement follows before any work begins.</p>
 </form>
 </div>
 <aside class="lr-sum-card">
@@ -406,7 +411,8 @@
 <p><a class="lr-btn lr-btn-book lr-btn-block" id="lr-email-btn" href="mailto:keefer@northpeakrecovery.com">Email This Selection &amp; Request a Time with Keefer</a></p>
 <p class="small" style="color:#94A3B8">Opens your email app with the selected package, estimated total, and file details already filled in.</p>
 </div>
-<p class="lr-copy-row"><button type="button" id="lr-copy">Copy Selection Summary</button></p>
+<p class="lr-copy-row"><button type="button" id="lr-copy">Copy Selection Summary</button> <span aria-hidden="true">·</span> <button type="button" id="lr-copy-link">Copy link to selection</button></p>
+<p class="small" id="lr-copy-link-status" aria-live="polite" style="color:#94A3B8"></p>
 <p class="small" id="lr-copy-status" aria-live="polite" style="color:#94A3B8"></p>
 </aside>
 </div>
@@ -421,4 +427,4 @@
 <div><strong>North Peak Recovery</strong><br>Helping private and hard money lenders recover stalled business-purpose real estate loans, and helping former owners find surplus funds after a foreclosure or tax sale, nationwide.<br>1873 West Traverse Parkway, Suite E 521<br>Lehi, Utah 84043</div>
 <div><a href="/check-my-funds/">Check my funds</a><br><a href="/states/">State guides</a><br><a href="/beware-of-scams/">How to avoid scams</a><br><a href="/loan-recovery/">For private lenders</a></div>
 <div><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/disclosures/">Disclosures</a><p class="small">North Peak Recovery is not a law firm and is not a government agency. We do not provide legal advice, court filings, or legal representation. Legal work is performed by independent licensed attorneys. You can always file a surplus-funds claim yourself, at no cost.</p></div>
-</div></footer><script src="/assets/loan-recovery.js?v=7"></script></body></html>
+</div></footer><script src="/assets/loan-recovery.js?v=8"></script></body></html>
