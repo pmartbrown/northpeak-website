@@ -160,7 +160,7 @@ a.lr-btn-hero-secondary:visited:hover{
 .lr-header a.lr-header-cta.lr-btn-book,
 .lr-header a.lr-header-cta.lr-btn-book:link,
 .lr-header a.lr-header-cta.lr-btn-book:visited{
-  background:transparent;
+  background:#ECFDF5;
   color:#15803D;
   border-color:#15803D;
 }
@@ -408,6 +408,20 @@ a.lr-btn-hero-secondary:visited:hover{
   color:var(--caption);
   line-height:1.45;
 }
+.lr-included-badge{
+  display:inline-flex;
+  align-items:center;
+  margin:0 28px 10px 0;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#DCFCE7;
+  color:#14532D;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:0.01em;
+  line-height:1.3;
+}
+.lr-included-badge[hidden]{display:none!important}
 .lr-addon[hidden],.lr-mini[hidden],.lr-pill[hidden]{display:none!important}
 
 /* Comparison table */
