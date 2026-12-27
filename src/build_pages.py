@@ -190,7 +190,7 @@ for s in STATES:
 simple('/about/','About | North Peak Recovery','Who we are and why we do this work.','About North Peak Recovery',
  f'''<div class="grid g2"><div><p>Losing a home is hard. Finding out that some of its value may still be yours can be a real bright spot. North Peak Recovery exists to help people find that money and get it back the right way: patiently, honestly, and with licensed attorneys where the law requires.</p>
 <h2>What we believe</h2><ul><li>You deserve the plain truth, including that you can often file yourself.</li><li>No pressure, no countdown timers, no upfront fees.</li><li>Follow every state’s rules, every time.</li></ul></div>
-<div class="card"><h3>Our team</h3><p>Paul Brown, Co-Founder<br>Keefer Brown, Co-Founder</p><h3>Attorney partners</h3><p>North Peak Recovery works with many attorney partners, depending on the state and county, so they aren’t listed individually.</p></div></div>''')
+<div class="card"><h3>Our team</h3><p><a href="https://askpaulbrown.com/">Paul Brown</a>, Co-Founder<br>Keefer Brown, Co-Founder</p><h3>Attorney partners</h3><p>North Peak Recovery works with many attorney partners, depending on the state and county, so they aren’t listed individually.</p></div></div>''')
 
 simple('/faq/','FAQ | North Peak Recovery','Answers to common questions about surplus funds recovery.','Frequently asked questions',faq_html()+'<p style="margin-top:1rem"><a class="btn" href="/check-my-funds/">Start a free check</a></p>',ld=(faq_ld('/faq/'),))
 
