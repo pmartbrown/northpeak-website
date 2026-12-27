@@ -10,7 +10,7 @@
   var API_BASE='https://northpeak-forms.aged-field-fe53.workers.dev';
   var SUBMIT_PATH='/api/submissions';
 
-  var state={core:null,addons:{}};
+  var state={core:null,strategy:false,addons:{}};
   var tray=document.getElementById('lr-tray');
   var traySel=document.getElementById('lr-tray-sel');
   var trayTotal=document.getElementById('lr-tray-total');
@@ -27,6 +27,9 @@
   var formSel=document.getElementById('lr-form-selection');
   var demandExtra=document.querySelector('[data-demand-extra]');
   var demandOut=document.getElementById('lr-demand-extra-out');
+  var strategyCard=document.getElementById('strategy-session');
+  var titleAmt=document.getElementById('lr-title-amt');
+  var titleMod=document.getElementById('lr-title-mod');
 
   function money(n){return '$'+Number(n).toLocaleString('en-US')}
   function scrollToId(id){
@@ -47,6 +50,17 @@
     if(demandExtra)demandExtra.value=String(n);
     if(demandOut)demandOut.textContent=String(n);
     if(n>0)setAddon('demand',true);else renderSummary();
+  }
+  function hasCorePackage(){
+    return !!(state.core&&state.core!=='skip');
+  }
+  function titlePrice(){
+    return hasCorePackage()?100:150;
+  }
+  function refreshTitleCard(){
+    var packaged=hasCorePackage();
+    if(titleAmt)titleAmt.textContent=packaged?'$100':'$150';
+    if(titleMod)titleMod.textContent=packaged?'$100 added to package · extra property, county, or refresh':'$150 standalone · $100 when added to a package';
   }
   function addonInfo(id){
     var el=addonEl(id);if(!el)return null;
@@ -71,7 +85,19 @@
       price=299+(extra*99);
       if(extra)label=name+' (+'+extra+' extra notice'+(extra===1?'':'s')+')';
     }
+    if(id==='title'){
+      price=titlePrice();
+      label=hasCorePackage()?'Title & Lien Position Check (added to package)':'Standalone Title / Lien Position Check';
+    }
     return {id:id,name:name,label:label,price:price,plus:plus,quoted:quoted,hourly:hourly,flags:flags};
+  }
+  function strategyInfo(){
+    if(!state.strategy||!strategyCard)return null;
+    return {
+      id:'strategy',
+      name:strategyCard.getAttribute('data-name')||'45-Min Strategy Session & Written Action Plan',
+      price:parseInt(strategyCard.getAttribute('data-price')||'495',10)||495
+    };
   }
   function selection(){
     var core=null;
@@ -79,15 +105,17 @@
       var card=coreCard(state.core);
       if(card)core={id:state.core,name:card.getAttribute('data-name'),price:parseInt(card.getAttribute('data-price')||'0',10)||0,flags:(card.getAttribute('data-flags')||'').split(/\s+/).filter(Boolean)};
     }
+    var strategy=strategyInfo();
     var addons=Object.keys(state.addons).filter(function(id){return state.addons[id]}).map(addonInfo).filter(Boolean);
     var total=0,plus=false,quoted=false,contingency=false,county=false,hourly=false;
     if(core){total+=core.price;if(core.flags.indexOf('contingency')>=0)contingency=true}
+    if(strategy)total+=strategy.price;
     addons.forEach(function(a){
       if(a.hourly){hourly=true;return}
       total+=a.price;if(a.plus)plus=true;if(a.quoted)quoted=true;
       if(a.flags.indexOf('county')>=0)county=true;
     });
-    return {core:core,skip:state.core==='skip',addons:addons,total:total,plus:plus,quoted:quoted,contingency:contingency,county:county,hourly:hourly};
+    return {core:core,skip:state.core==='skip',strategy:strategy,addons:addons,total:total,plus:plus,quoted:quoted,contingency:contingency,county:county,hourly:hourly};
   }
   function notes(sel){
     var n=[];
@@ -97,7 +125,7 @@
     return n;
   }
   function totalLine(sel){
-    if(!sel.core&&!sel.skip&&!sel.addons.length)return 'Estimated upfront: —';
+    if(!sel.core&&!sel.skip&&!sel.strategy&&!sel.addons.length)return 'Estimated upfront: —';
     var line='Estimated upfront: '+money(sel.total)+(sel.plus||sel.quoted?'+':'');
     var n=notes(sel);if(n.length)line+=' ('+n.join(', ')+')';
     if(sel.hourly)line+=' · hourly work quoted after intake';
@@ -106,6 +134,9 @@
   function fieldVal(id){
     var el=document.getElementById(id);
     return el?String(el.value||'').trim():'';
+  }
+  function hasSelection(sel){
+    return !!(sel.core||sel.skip||sel.strategy||sel.addons.length);
   }
   function summaryText(){
     var sel=selection();
@@ -131,6 +162,8 @@
     if(sel.core)lines.push('Core package: '+sel.core.name+' ('+money(sel.core.price)+(sel.contingency?' upfront + contingency':'')+')');
     else if(sel.skip)lines.push('Core package: Add-ons / hourly only (skipped core package)');
     else lines.push('Core package: none selected');
+    if(sel.strategy)lines.push('Strategy session: '+sel.strategy.name+' ('+money(sel.strategy.price)+' flat)'+(sel.core?' · added alongside package':' · advice-only booking'));
+    else lines.push('Strategy session: none');
     if(sel.addons.length){
       lines.push('Add-ons:');
       sel.addons.forEach(function(a){lines.push('- '+a.label+(a.hourly?'':' ('+money(a.price)+(a.plus?'+':'')+')'))});
@@ -177,12 +210,14 @@
   }
   function renderSummary(){
     var sel=selection();
+    refreshTitleCard();
     var html='';
-    if(!sel.core&&!sel.skip&&!sel.addons.length){
+    if(!hasSelection(sel)){
       html='<p class="lr-sum-empty">No package selected yet. You can still book a free file review.</p>';
     }else{
       if(sel.core)html+='<div class="lr-sum-row"><span>'+sel.core.name+'</span><span>'+money(sel.core.price)+(sel.contingency?' + cont.':'')+'</span></div>';
       else if(sel.skip)html+='<div class="lr-sum-row"><span>Add-ons / hourly only</span><span>—</span></div>';
+      if(sel.strategy)html+='<div class="lr-sum-row"><span>'+sel.strategy.name+(sel.core?' · with package':' · advice only')+'</span><span>'+money(sel.strategy.price)+'</span></div>';
       sel.addons.forEach(function(a){
         html+='<div class="lr-sum-row"><span>'+a.label+'</span><span>'+(a.hourly?'Hourly':money(a.price)+(a.plus?'+':''))+'</span></div>';
       });
@@ -195,13 +230,15 @@
       bookNotes.textContent=n.length?n.join(' · '):'Public rates. Nothing is charged on this page.';
     }
     if(traySel){
-      if(sel.core)traySel.textContent=sel.core.name+(sel.addons.length?' + '+sel.addons.length+' add-on'+(sel.addons.length===1?'':'s'):'');
-      else if(sel.skip)traySel.textContent='Add-ons / hourly only'+(sel.addons.length?' · '+sel.addons.length+' selected':'');
-      else if(sel.addons.length)traySel.textContent=sel.addons.length+' add-on'+(sel.addons.length===1?'':'s')+' selected';
-      else traySel.textContent='No package selected yet';
+      var bits=[];
+      if(sel.core)bits.push(sel.core.name);
+      else if(sel.skip)bits.push('Add-ons / hourly only');
+      if(sel.strategy)bits.push('Strategy Session');
+      if(sel.addons.length)bits.push(sel.addons.length+' add-on'+(sel.addons.length===1?'':'s'));
+      traySel.textContent=bits.length?bits.join(' + '):'No package selected yet';
     }
     if(trayTotal)trayTotal.textContent=tot;
-    if(tray)tray.hidden=!(sel.core||sel.skip||sel.addons.length);
+    if(tray)tray.hidden=!hasSelection(sel);
     document.body.classList.toggle('lr-tray-on',!!(tray&&!tray.hidden));
     var text=summaryText();
     if(formSel)formSel.value=text;
@@ -213,7 +250,10 @@
       var on=card.getAttribute('data-core')===state.core;
       card.classList.toggle('is-selected',on);
       var btn=card.querySelector('.lr-select');
-      if(btn){btn.setAttribute('aria-pressed',on?'true':'false');btn.textContent=on?'Selected':'Select This Package'}
+      if(btn){
+        btn.setAttribute('aria-pressed',on?'true':'false');
+        btn.textContent=on?'Selected':('Select '+card.getAttribute('data-name'));
+      }
     });
     document.querySelectorAll('[data-select-core]').forEach(function(btn){
       if(btn.classList.contains('lr-select'))return;
@@ -223,6 +263,17 @@
     });
     renderSummary();
     if(scroll)scrollToId('package-builder');
+  }
+  function setStrategy(on,scroll){
+    state.strategy=!!on;
+    if(strategyCard)strategyCard.classList.toggle('is-selected',state.strategy);
+    document.querySelectorAll('[data-select-strategy]').forEach(function(btn){
+      btn.classList.toggle('is-selected',state.strategy);
+      btn.setAttribute('aria-pressed',state.strategy?'true':'false');
+      if(btn.classList.contains('lr-strategy-select'))btn.textContent=state.strategy?'Selected':'Select Strategy Session';
+    });
+    renderSummary();
+    if(scroll)scrollToId('strategy-session');
   }
   function setAddon(id,on){
     state.addons[id]=!!on;
@@ -247,6 +298,14 @@
       var fromMatch=btn.classList.contains('lr-match')||btn.classList.contains('lr-match-main')||btn.classList.contains('lr-match-alt');
       if(fromMatch){state.core=null;setCore(id,true);return}
       setCore(id,false);
+    });
+  });
+  document.querySelectorAll('[data-select-strategy]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.preventDefault();
+      var fromMatch=btn.classList.contains('lr-match-alt');
+      if(fromMatch){setStrategy(true,true);return}
+      setStrategy(!state.strategy,false);
     });
   });
   document.querySelectorAll('.lr-addon, .lr-mini').forEach(function(card){
