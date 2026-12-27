@@ -667,3 +667,14 @@ section[id],#package-builder,#book-with-keefer,#quick-match,#intake,#hourly,#com
   .lr-compare-table th,.lr-compare-table td{padding:10px 8px;font-size:12.5px}
   .lr-compare-table tbody th,.lr-compare-table thead th:first-child{min-width:148px;max-width:160px}
 }
+
+/* Square checkout + paid banner + copy link (Dec 2026) */
+.lr-form-actions{display:grid;gap:10px;margin-top:4px}
+.lr-btn-pay{background:var(--emerald);color:#fff;border-color:var(--emerald)}
+.lr-btn-pay:hover{background:var(--emerald-dk);color:#fff;border-color:var(--emerald-dk)}
+.lr-btn-pay:disabled,.lr-btn-pay[aria-disabled="true"]{background:#E2E8F0;color:#64748B;border-color:#E2E8F0;cursor:not-allowed}
+.lr-pay-note{margin:8px 0 0;color:#7C4A03;background:#FFF7E6;border:1px solid #F1D9A6;border-radius:8px;padding:8px 10px}
+.lr-paid-banner{background:#E8F5EE;border-bottom:1px solid #B7DFC8;color:#0F3F34;padding:16px 0;outline:none}
+.lr-paid-banner p{margin:0;font-size:15px;line-height:1.5}
+.lr-paid-banner a{color:#0F3F34;font-weight:650}
+.lr-copy-row span{color:#94A3B8;margin:0 6px}
