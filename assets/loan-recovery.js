@@ -30,6 +30,18 @@
   var strategyCard=document.getElementById('strategy-session');
   var titleAmt=document.getElementById('lr-title-amt');
   var titleMod=document.getElementById('lr-title-mod');
+  var titleName=document.getElementById('lr-title-name');
+  var titleCopy=document.getElementById('lr-title-copy');
+  var bgAmt=document.getElementById('lr-bg-amt');
+  var bgMod=document.getElementById('lr-bg-mod');
+  var bgNote=document.getElementById('lr-bg-note');
+  var docAmt=document.getElementById('lr-doc-amt');
+  var docMod=document.getElementById('lr-doc-mod');
+  var docNote=document.getElementById('lr-doc-note');
+  var filterNote=document.getElementById('lr-addon-filter-note');
+  var userTier={background:'basic',docprep:'customized',recording:'erecording',litigation:'handoff'};
+  var BG_NOTE_DEFAULT='Basic dropped from $280. Basic is already included in Essential, Plus, and Full; the standalone option is for a la carte buyers.';
+  var DOC_NOTE_DEFAULT='Demand letters, notices of default, and payoff statements are already covered by those add-ons. Use this for customized agreements or complex recorded instruments.';
 
   function money(n){return '$'+Number(n).toLocaleString('en-US')}
   function headerOffset(){
@@ -45,7 +57,57 @@
   function addonEl(id){return document.querySelector('[data-addon="'+id+'"]')}
   function selectedTier(card){
     if(!card)return null;
-    return card.querySelector('.lr-pill.is-on')||card.querySelector('.lr-pill');
+    return card.querySelector('.lr-pill.is-on:not([hidden])')||card.querySelector('.lr-pill:not([hidden])');
+  }
+  function packageName(){
+    if(state.core==='essential')return 'Essential';
+    if(state.core==='plus')return 'Plus';
+    if(state.core==='full')return 'Full';
+    return '';
+  }
+  function pillPriceText(pill){
+    if(!pill)return '';
+    var price=pill.getAttribute('data-price')||'0';
+    return '$'+price+(pill.getAttribute('data-plus')==='1'?'+':'');
+  }
+  function setActivePill(card,tier){
+    if(!card)return;
+    var pills=card.querySelectorAll('.lr-pill');
+    var chosen=null;
+    pills.forEach(function(p){
+      if(!chosen&&!p.hidden&&p.getAttribute('data-tier')===tier)chosen=p;
+    });
+    if(!chosen){
+      pills.forEach(function(p){if(!chosen&&!p.hidden)chosen=p});
+    }
+    pills.forEach(function(p){p.classList.toggle('is-on',p===chosen)});
+  }
+  function setPillHidden(card,tier,hide){
+    if(!card)return;
+    var pill=card.querySelector('.lr-pill[data-tier="'+tier+'"]');
+    if(!pill)return;
+    pill.hidden=!!hide;
+    pill.setAttribute('aria-hidden',hide?'true':'false');
+  }
+  function deselectAddon(id){
+    if(!state.addons[id])return;
+    state.addons[id]=false;
+    var el=addonEl(id);
+    if(el){
+      el.classList.remove('is-selected');
+      el.setAttribute('aria-checked','false');
+    }
+  }
+  function setAddonHidden(id,hide){
+    var el=addonEl(id);
+    if(!el)return;
+    el.hidden=!!hide;
+    if(hide)deselectAddon(id);
+  }
+  function refreshTierCard(card,amtEl,modEl,modText){
+    var pill=selectedTier(card);
+    if(amtEl)amtEl.textContent=pillPriceText(pill);
+    if(modEl&&modText)modEl.textContent=modText;
   }
   function extraCount(){
     return Math.max(0,Math.min(20,parseInt((demandExtra&&demandExtra.value)||'0',10)||0));
@@ -64,8 +126,67 @@
   }
   function refreshTitleCard(){
     var packaged=hasCorePackage();
+    if(titleName)titleName.textContent=packaged?'Extra / Refreshed Title & Lien Check':'Title & Lien Position Check';
     if(titleAmt)titleAmt.textContent=packaged?'$100':'$150';
-    if(titleMod)titleMod.textContent=packaged?'$100 added to package · extra property, county, or refresh':'$150 standalone · $100 when added to a package';
+    if(titleMod)titleMod.textContent=packaged?'$100 Extra / Refreshed Title & Lien Check':'$150 standalone · $100 when added to a package';
+    if(titleCopy)titleCopy.textContent=packaged
+      ?'An extra property, extra county, or refreshed review of available records to identify lien position and senior encumbrances. The package already includes the standard title/lien check.'
+      :'Review of available records to identify lien position and senior encumbrances. When a core package is selected, this add-on covers an extra property, extra county, or refresh at $100. Standalone is $150.';
+  }
+  function applyAddonFilters(){
+    var packaged=hasCorePackage();
+    var core=packaged?state.core:null;
+    var hideDemand=core==='plus'||core==='full';
+    var hideWatch=core==='plus'||core==='full';
+    var hidePayoff=core==='full';
+    var bg=addonEl('background');
+    var doc=addonEl('docprep');
+    var bgWasBasic=!!(bg&&bg.querySelector('.lr-pill.is-on[data-tier="basic"]'));
+    var docWasCustom=!!(doc&&doc.querySelector('.lr-pill.is-on[data-tier="customized"]'));
+
+    setPillHidden(bg,'basic',packaged);
+    setPillHidden(doc,'customized',core==='full');
+
+    if(packaged){
+      var bgWant=userTier.background==='basic'?'expanded':userTier.background;
+      setActivePill(bg,bgWant);
+      if(bgWasBasic)deselectAddon('background');
+    }else{
+      setActivePill(bg,userTier.background||'basic');
+    }
+
+    if(core==='full'){
+      var docWant=userTier.docprep==='customized'?'complex':userTier.docprep;
+      setActivePill(doc,docWant);
+      if(docWasCustom)deselectAddon('docprep');
+    }else{
+      setActivePill(doc,userTier.docprep||'customized');
+    }
+
+    setAddonHidden('demand',hideDemand);
+    setAddonHidden('watch',hideWatch);
+    setAddonHidden('payoff',hidePayoff);
+    if(hideDemand){
+      if(demandExtra)demandExtra.value='0';
+      if(demandOut)demandOut.textContent='0';
+    }
+
+    refreshTitleCard();
+    if(packaged){
+      refreshTierCard(bg,bgAmt,bgMod,'Expanded $450 · Comprehensive $650+');
+      if(bgNote)bgNote.textContent='Basic is included in '+packageName()+' — upgrade to Expanded or Comprehensive.';
+    }else{
+      refreshTierCard(bg,bgAmt,bgMod,'Standalone Basic $195 · Expanded $450 · Comprehensive $650+');
+      if(bgNote)bgNote.textContent=BG_NOTE_DEFAULT;
+    }
+    if(core==='full'){
+      refreshTierCard(doc,docAmt,docMod,'Complex / Recorded Instrument $650+');
+      if(docNote)docNote.textContent='Customized Agreement is included in Full — Complex / Recorded Instrument remains available.';
+    }else{
+      refreshTierCard(doc,docAmt,docMod,'Customized Agreement $450 · Complex / Recorded Instrument $650+');
+      if(docNote)docNote.textContent=DOC_NOTE_DEFAULT;
+    }
+    if(filterNote)filterNote.hidden=!packaged;
   }
   function addonInfo(id){
     var el=addonEl(id);if(!el)return null;
@@ -92,7 +213,7 @@
     }
     if(id==='title'){
       price=titlePrice();
-      label=hasCorePackage()?'Title & Lien Position Check (added to package)':'Standalone Title / Lien Position Check';
+      label=hasCorePackage()?'Extra / Refreshed Title & Lien Check':'Standalone Title / Lien Position Check';
     }
     return {id:id,name:name,label:label,price:price,plus:plus,quoted:quoted,hourly:hourly,flags:flags};
   }
@@ -216,6 +337,12 @@
   function renderSummary(){
     var sel=selection();
     refreshTitleCard();
+    var bg=addonEl('background');
+    var doc=addonEl('docprep');
+    if(hasCorePackage())refreshTierCard(bg,bgAmt,bgMod,'Expanded $450 · Comprehensive $650+');
+    else refreshTierCard(bg,bgAmt,bgMod,'Standalone Basic $195 · Expanded $450 · Comprehensive $650+');
+    if(state.core==='full')refreshTierCard(doc,docAmt,docMod,'Complex / Recorded Instrument $650+');
+    else refreshTierCard(doc,docAmt,docMod,'Customized Agreement $450 · Complex / Recorded Instrument $650+');
     var html='';
     if(!hasSelection(sel)){
       html='<p class="lr-sum-empty">No package selected yet. You can still book a free file review.</p>';
@@ -266,6 +393,7 @@
       btn.classList.toggle('is-selected',on);
       btn.setAttribute('aria-pressed',on?'true':'false');
     });
+    applyAddonFilters();
     renderSummary();
     if(scroll)scrollToId('core-packages');
   }
@@ -281,8 +409,9 @@
     if(scroll)scrollToId('strategy-session');
   }
   function setAddon(id,on){
-    state.addons[id]=!!on;
     var el=addonEl(id);
+    if(el&&el.hidden)on=false;
+    state.addons[id]=!!on;
     if(el){
       el.classList.toggle('is-selected',!!on);
       el.setAttribute('aria-checked',on?'true':'false');
@@ -290,6 +419,8 @@
     renderSummary();
   }
   function toggleAddon(id){
+    var el=addonEl(id);
+    if(el&&el.hidden)return;
     setAddon(id,!state.addons[id]);
   }
   function isStopTarget(t){
@@ -333,9 +464,11 @@
     pill.addEventListener('click',function(e){
       e.preventDefault();
       e.stopPropagation();
-      var card=pill.closest('.lr-addon');if(!card)return;
+      var card=pill.closest('.lr-addon');if(!card||pill.hidden)return;
+      var addonId=card.getAttribute('data-addon');
+      userTier[addonId]=pill.getAttribute('data-tier');
       card.querySelectorAll('.lr-pill').forEach(function(p){p.classList.toggle('is-on',p===pill)});
-      setAddon(card.getAttribute('data-addon'),true);
+      setAddon(addonId,true);
     });
   });
   document.querySelectorAll('[data-step]').forEach(function(btn){
@@ -412,5 +545,6 @@
     if(bookEmail)bookEmail.hidden=false;
   }
   if(demandOut)demandOut.textContent=String(extraCount());
+  applyAddonFilters();
   renderSummary();
 })();
