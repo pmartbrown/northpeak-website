@@ -32,9 +32,14 @@
   var titleMod=document.getElementById('lr-title-mod');
 
   function money(n){return '$'+Number(n).toLocaleString('en-US')}
+  function headerOffset(){
+    var header=document.querySelector('.lr-header');
+    return (header?Math.ceil(header.getBoundingClientRect().height):84)+12;
+  }
   function scrollToId(id){
     var el=document.getElementById(id);if(!el)return;
-    el.scrollIntoView({behavior:'smooth',block:'start'});
+    var top=el.getBoundingClientRect().top+window.pageYOffset-headerOffset();
+    window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
   }
   function coreCard(id){return document.querySelector('.lr-core[data-core="'+id+'"]')}
   function addonEl(id){return document.querySelector('[data-addon="'+id+'"]')}
@@ -262,7 +267,7 @@
       btn.setAttribute('aria-pressed',on?'true':'false');
     });
     renderSummary();
-    if(scroll)scrollToId('package-builder');
+    if(scroll)scrollToId('core-packages');
   }
   function setStrategy(on,scroll){
     state.strategy=!!on;
