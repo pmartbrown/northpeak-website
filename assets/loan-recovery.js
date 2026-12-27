@@ -329,7 +329,7 @@
       }).then(function(res){
         if(!res.ok)throw 0;
         var t=document.createElement('div');t.className='thanks';t.setAttribute('role','status');t.tabIndex=-1;
-        var extra=KEEFER_BOOKING_URL?'<p><a class="lr-btn lr-btn-primary lr-book-link" data-fallback="mail" href="'+bookingHref()+'">Book a time with Keefer</a></p>':'<p><a class="lr-btn lr-btn-primary" href="'+mailHref()+'">Email this selection to Keefer</a></p>';
+        var extra=KEEFER_BOOKING_URL?'<p><a class="lr-btn lr-btn-book lr-book-link" data-fallback="mail" href="'+bookingHref()+'">Book a time with Keefer</a></p>':'<p><a class="lr-btn lr-btn-book" href="'+mailHref()+'">Email this selection to Keefer</a></p>';
         t.innerHTML='<h3>Thank you. Keefer has your selection.</h3><p>He will review the file notes and follow up about the free 15-minute intake call. A written agreement is required before any paid work begins.</p>'+extra;
         form.replaceWith(t);t.focus();
         applyBookingLinks();
