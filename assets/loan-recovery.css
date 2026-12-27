@@ -126,6 +126,50 @@ a.lr-btn-white:visited{
 .lr-btn-white:hover,
 a.lr-btn-white:hover,
 a.lr-btn-white:visited:hover{background:#F8FAFC;color:#0B1320;border-color:#CBD5E1}
+.lr-btn-hero-primary,
+a.lr-btn-hero-primary,
+a.lr-btn-hero-primary:link,
+a.lr-btn-hero-primary:visited{
+  background:#15803D;
+  color:#FFFFFF;
+  border-color:#15803D;
+  box-shadow:0 0 0 1px rgba(255,255,255,0.16);
+}
+.lr-btn-hero-primary:hover,
+a.lr-btn-hero-primary:hover,
+a.lr-btn-hero-primary:visited:hover{
+  background:#14532D;
+  color:#FFFFFF;
+  border-color:#14532D;
+}
+.lr-btn-hero-secondary,
+a.lr-btn-hero-secondary,
+a.lr-btn-hero-secondary:link,
+a.lr-btn-hero-secondary:visited{
+  background:transparent;
+  color:#FFFFFF;
+  border-color:rgba(255,255,255,0.72);
+}
+.lr-btn-hero-secondary:hover,
+a.lr-btn-hero-secondary:hover,
+a.lr-btn-hero-secondary:visited:hover{
+  background:rgba(255,255,255,0.10);
+  color:#FFFFFF;
+  border-color:#FFFFFF;
+}
+.lr-header a.lr-header-cta.lr-btn-book,
+.lr-header a.lr-header-cta.lr-btn-book:link,
+.lr-header a.lr-header-cta.lr-btn-book:visited{
+  background:transparent;
+  color:#15803D;
+  border-color:#15803D;
+}
+.lr-header a.lr-header-cta.lr-btn-book:hover,
+.lr-header a.lr-header-cta.lr-btn-book:visited:hover{
+  background:#DCFCE7;
+  color:#14532D;
+  border-color:#14532D;
+}
 .lr-btn-ghost-light{background:transparent;color:#fff;border-color:rgba(255,255,255,0.22)}
 .lr-btn-ghost-light:hover{background:rgba(255,255,255,0.06);color:#fff}
 .lr-btn-ghost{background:#fff;color:var(--emerald);border-color:var(--line)}
@@ -165,6 +209,13 @@ a.lr-btn-white:visited:hover{background:#F8FAFC;color:#0B1320;border-color:#CBD5
 .lr-hero h1{color:#fff;max-width:18ch}
 .lr-hero .lead{color:#CBD5E1;font-size:17px;line-height:1.55;max-width:38rem;margin:0 0 28px}
 .lr-hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.lr-hero-price{
+  margin:12px 0 0;
+  color:#CBD5E1;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.45;
+}
 .lr-snap{
   background:rgba(255,255,255,0.04);
   border:1px solid var(--hairline);
