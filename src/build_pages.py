@@ -104,10 +104,17 @@ def faq_ld(path,n=None):  # FAQPage built from the same FAQS shown on the page (
 SERVICE_LD={"@context":"https://schema.org","@type":"Service","@id":SITE+"/#surplus-funds-recovery","name":"Foreclosure and tax sale surplus funds recovery",
  "serviceType":"Surplus funds recovery","provider":{"@id":SITE+"/#org"},"areaServed":{"@type":"Country","name":"United States"},"url":SITE+"/",
  "description":"Helping former owners find surplus funds after a foreclosure or tax sale, nationwide. A free look at public records, no upfront fees, and we never ask for your Social Security number to check. Licensed attorney partners handle legal filings where required."}
+LOAN_DESC='Recovery packages for private money and hard money real estate lenders with non-performing loans. North Peak Recovery is not a law firm; licensed attorneys handle litigation and enforcement.'
 LOAN_LD={"@context":"https://schema.org","@type":"Service","@id":SITE+"/loan-recovery/#service","name":"Private loan recovery for lenders",
  "serviceType":"Non-performing private real estate loan recovery","provider":{"@id":SITE+"/#org"},"areaServed":{"@type":"Country","name":"United States"},"url":SITE+"/loan-recovery/",
  "audience":{"@type":"BusinessAudience","audienceType":"Private money and hard money real estate lenders"},
- "description":"Attorney-led recovery for private money and hard money real estate lenders with non-performing loans."}
+ "description":LOAN_DESC,
+ "hasOfferCatalog":{"@type":"OfferCatalog","name":"Private loan recovery packages","itemListElement":[
+  {"@type":"Offer","name":"Full Collections & Recovery Engagement","price":"699","priceCurrency":"USD","description":"$699 upfront plus contingency. NPR runs a defined initial recovery workflow toward repayment, forbearance, or settlement. Lawsuits, court filings, and legal representation are not included."},
+  {"@type":"Offer","name":"Limited Flat-Fee Package","price":"380","priceCurrency":"USD","description":"Front-end investigation, one formal demand, and senior foreclosure monitoring, without ongoing collection management."},
+  {"@type":"Offer","name":"Research-Only Package","price":"220","priceCurrency":"USD","description":"Front-end due diligence so a lender can see where they stand before deciding next steps."},
+  {"@type":"Offer","name":"Premium Consult / Deal Review & Strategy Session","price":"495","priceCurrency":"USD","description":"A structured 45-minute strategy call and written action plan. Basic initial intake consults remain free."}
+ ]}}
 DIALOG=f'''<dialog id="stateDialog" aria-labelledby="dlgTitle"><div class="dlg"><button class="x" type="button" aria-label="Close">&times;</button>
 <h2 id="dlgTitle">Let’s see if money is waiting for you</h2><p class="small">A few details are all we need. No cost, no pressure.</p>
 <form class="lead" novalidate><input type="hidden" name="form" value="map-modal"><input type="hidden" name="state" value="">
@@ -187,16 +194,217 @@ simple('/beware-of-scams/','How to avoid surplus funds scams | North Peak Recove
  '''<div class="grid g2"><div><h2>Warning signs</h2><ul><li>Asking for money upfront to “release” your funds</li><li>Asking for your Social Security number or bank login just to check</li><li>Pretending to be a court, county or government agency</li><li>Pressure to sign today, or refusing to show you the agreement</li><li>Won’t tell you the amount or who holds it</li></ul></div>
 <div><h2>How to verify anyone, including us</h2><ol><li>Ask which office holds the funds and the case or sale number.</li><li>Call that office yourself using a number from its official website.</li><li>Read any agreement fully. You should see the fee in writing.</li><li>Remember you can usually file on your own for free.</li></ol><p>If you got a letter or call about surplus funds and aren’t sure, we’re happy to help you check, even if you never work with us.</p></div></div>''')
 
-page('/loan-recovery/','Private loan recovery for lenders | North Peak Recovery','Attorney-led recovery for private money and hard money real estate lenders with non-performing loans.',
+page('/loan-recovery/','Private loan recovery for lenders | North Peak Recovery',LOAN_DESC,
 f'''<div class="hero"><div class="wrap"><p class="kicker">For private &amp; hard money lenders</p><h1>Recover capital from non-performing private real estate loans</h1>
-<p class="lead">When a business-purpose real estate loan stops performing, we help lenders review their position, explore a workout or payoff, and pursue remedies through licensed attorneys.</p><a class="btn" href="#submit">Submit a loan for review</a></div></div>
+<p class="lead">When a business-purpose real estate loan stops performing, we help lenders review their position, explore a workout or payoff, and pursue remedies. North Peak Recovery is not a law firm and does not provide legal advice, court filings, or legal representation. Licensed attorneys handle litigation and enforcement.</p>
+<div class="actions"><a class="btn" href="#packages">View packages</a> <a class="btn ghost" href="#submit">Submit a loan for review</a></div></div></div>
 <section><div class="wrap"><h2>How it works</h2><div class="grid g4">
 <div class="card"><div class="step">1</div><h3>File review</h3><p>Note, deed of trust or mortgage, guaranties, payment history and title.</p></div>
 <div class="card"><div class="step">2</div><h3>Strategy</h3><p>Options: workout, payoff negotiation, deed in lieu, foreclosure, or a judgment on guaranties.</p></div>
-<div class="card"><div class="step">3</div><h3>Attorney action</h3><p>Licensed attorneys in the property’s state handle notices, filings and enforcement.</p></div>
+<div class="card"><div class="step">3</div><h3>Attorney action</h3><p>When litigation or enforcement is needed, licensed attorneys in the property’s state handle court filings, statutory foreclosure notices that must come from counsel or a trustee, and legal representation.</p></div>
 <div class="card"><div class="step">4</div><h3>Resolution</h3><p>Recovery, reporting and close-out, with clear updates throughout.</p></div></div>
-<p class="small" style="margin-top:1rem">We work with lenders on business-purpose loans secured by investment real estate. We don’t contact consumers on behalf of creditors, and enforcement is handled by licensed attorneys.</p></div></section>
-<section id="submit" class="lender-band"><div class="wrap grid g2"><div><h2>Submit a loan for review</h2><p>Confidential.</p></div>
+<p class="small" style="margin-top:1rem">We work with lenders on business-purpose loans secured by investment real estate. We don’t contact consumers on behalf of creditors. North Peak Recovery is not a law firm. We do not provide legal advice, court filings, or legal representation. Enforcement is handled by licensed attorneys.</p></div></section>
+<section id="packages"><div class="wrap"><h2>Recovery packages</h2>
+<p>Choose a core package, add a la carte work, or request hourly help outside a package. Fees below are the standard public rates. Every engagement is confirmed in a written agreement before work begins. Basic initial intake consults remain free.</p>
+<nav class="pkg-jump" aria-label="Package sections"><ul><li><a href="#core-packages">Core packages</a></li><li><a href="#addons">Add-ons / a la carte</a></li><li><a href="#hourly">Hourly rates</a></li><li><a href="#submit">Submit a loan</a></li></ul></nav>
+<div class="pkg-note"><p><strong>Not a law firm.</strong> North Peak Recovery does not provide legal advice, court filings, or legal representation. Document preparation includes a disclaimer that the client’s attorney should review before execution or recording. Lawsuits, statutory foreclosure notices that a trustee or licensed attorney must issue, and enforcement are handled by licensed attorneys. Attorney fees, court costs, and third-party costs are separate.</p></div></div></section>
+<section id="core-packages" style="background:#fff"><div class="wrap"><h2>Core packages</h2>
+<div class="grid pkg-core">
+<article class="card pkg featured"><p class="pkg-kicker">Core package</p><h3>Full Collections &amp; Recovery Engagement</h3>
+<p class="pkg-price">$699 upfront + contingency</p>
+<p>NPR takes on the file and runs a defined initial recovery workflow toward repayment, forbearance, or settlement.</p>
+<p><strong>Pricing:</strong> $699 upfront plus contingency: 25% on recoveries of $50,000+; standard tiers for smaller balances are 30% for $25,000–$50,000, 40% for $10,000–$25,000, and 50% at $10,000 or less, plus 50% of any recovery above original principal (15% on select principal-only structures).</p>
+<div class="incl"><h4>What’s included</h4><ul>
+<li>Document review and debt reconciliation</li>
+<li>Recovery strategy</li>
+<li>Standard public-records background/asset check</li>
+<li>Formal demand letter(s) by email and certified mail</li>
+<li>Direct borrower outreach and structured follow-up</li>
+<li>Settlement, payment-plan, and forbearance negotiation</li>
+<li>Drafting of settlement or repayment agreements</li>
+<li>Payoff calculations</li>
+<li>Payment administration and distribution</li>
+<li>Case records and client updates</li>
+</ul></div>
+<div class="excl"><h4>Not included</h4><ul>
+<li>Lawsuits, court filings, legal representation, or attorney, court, or third-party costs</li>
+<li>County recordings or lien filings (NOIs, UCCs, deeds of trust, releases), billed separately</li>
+<li>Expanded or comprehensive multi-state background tiers or unapproved paid data pulls</li>
+<li>Foreclosure prosecution</li>
+<li>Litigation packages</li>
+<li>Open-ended work beyond the defined engagement or after resolution or termination (additional work is quoted separately or billed hourly)</li>
+</ul></div></article>
+<article class="card pkg"><p class="pkg-kicker">Core package</p><h3>Limited Flat-Fee Package</h3>
+<p class="pkg-price">$380 flat · no contingency</p>
+<p>Front-end investigation, one formal demand, and senior foreclosure monitoring, without ongoing collection management.</p>
+<div class="incl"><h4>What’s included</h4><ul>
+<li>Public-records asset and background check on borrower/guarantors</li>
+<li>Title/lien position check</li>
+<li>One formal demand letter</li>
+<li>12-month foreclosure watch with surplus-claim preparation</li>
+<li>Written findings</li>
+</ul></div>
+<div class="excl"><h4>Not included</h4><ul>
+<li>Negotiation or settlement handling</li>
+<li>Accepting or distributing payments</li>
+<li>Ongoing collection follow-up</li>
+<li>A custom recovery strategy</li>
+<li>Lawsuits or legal counsel</li>
+</ul></div>
+<p class="small">Clients can upgrade to Full Engagement under a separate agreement. The $380 is not credited unless stated.</p></article>
+<article class="card pkg"><p class="pkg-kicker">Core package</p><h3>Research-Only Package</h3>
+<p class="pkg-price">$220 flat · no contingency</p>
+<p>Front-end due diligence so a lender can see where they stand before deciding next steps.</p>
+<div class="incl"><h4>What’s included</h4><ul>
+<li>Public-records asset and background check</li>
+<li>Title/lien position check</li>
+<li>Written findings</li>
+<li>Recommended next steps</li>
+</ul></div>
+<div class="excl"><h4>Not included</h4><ul>
+<li>Demand letter</li>
+<li>Foreclosure watch</li>
+<li>Negotiation</li>
+<li>Any collection outreach or follow-up</li>
+</ul></div></article>
+<article class="card pkg"><p class="pkg-kicker">Core package</p><h3>Premium Consult / Deal Review &amp; Strategy Session</h3>
+<p class="pkg-price">$495 flat</p>
+<p>A structured 45-minute strategy call covering the loan documents, balance, collateral/lien position, borrower profile, deadlines, and recovery options, followed by a written action plan. Basic initial intake consults remain free.</p>
+<div class="incl"><h4>What’s included</h4><ul>
+<li>The 45-minute review call</li>
+<li>A written recovery strategy afterward</li>
+</ul></div>
+<div class="excl"><h4>Not included</h4><ul>
+<li>Demand letters</li>
+<li>Background searches</li>
+<li>Filings</li>
+<li>Borrower contact</li>
+<li>Negotiation</li>
+<li>Ongoing follow-up</li>
+<li>Legal advice</li>
+</ul></div></article>
+</div></div></section>
+<section id="addons"><div class="wrap"><h2>Add-ons / a la carte</h2>
+<p>Order these on their own, or alongside a core package when the file needs a specific notice, report, filing, or counsel-ready packet.</p>
+<div class="grid pkg-addons">
+<article class="card pkg"><p class="pkg-kicker">Add-on</p><h3>Standalone Demand Letter</h3>
+<p class="pkg-price">$299 <span class="small">+$99 per additional recipient or second/final notice</span></p>
+<p>A third-party, default-compliant commercial demand letter on NPR letterhead, built from the governing loan documents and tailored to city, county, and state requirements, to establish default, preserve notice/cure records, and build a documented third-party paper trail.</p>
+<div class="incl"><h4>What’s included</h4><ul>
+<li>Demand letter sent by email and certified mail</li>
+<li>Delivery/notice record for the file</li>
+<li>A copy for client records</li>
+<li>Forwarding of any borrower response</li>
+</ul></div>
+<div class="excl"><h4>Not included</h4><ul>
+<li>Follow-up calls or negotiation</li>
+<li>Skip tracing or background checks</li>
+<li>Settlement drafting</li>
+<li>Legal advice or representation</li>
+<li>Statutory foreclosure notices that must be issued by a trustee or licensed attorney</li>
+<li>Litigation</li>
+</ul></div></article>
+<article class="card pkg"><p class="pkg-kicker">Add-on</p><h3>Single Notice of Default / Opportunity to Cure</h3>
+<p class="pkg-price">$299</p>
+<p>A contractual default and cure notice drafted from the note’s exact notice and cure clauses (delivery method, required recipients, cure period) with an itemized balance.</p>
+<div class="incl"><h4>What’s included</h4><ul>
+<li>The contractual notice prepared and sent per the governing agreement</li>
+<li>Proof of delivery</li>
+</ul></div>
+<div class="excl"><h4>Not included</h4><ul>
+<li>Statutory foreclosure notices that a trustee or licensed attorney must issue (in those cases NPR drafts it for them rather than sending directly)</li>
+<li>County recording</li>
+<li>Acceleration decisions</li>
+<li>Foreclosure prosecution</li>
+<li>Legal advice</li>
+</ul></div></article>
+<article class="card pkg"><p class="pkg-kicker">Add-on</p><h3>Public-Records Background &amp; Asset Report</h3>
+<p class="pkg-price">$280 / $450 / $650+</p>
+<p>Built only from official government and lawfully public records (no restricted or gated data). Complex or multi-state files are quoted after intake.</p>
+<div class="pkg-tiers">
+<div class="pkg-tier"><strong>Basic — $280</strong> (single subject, primary state/county). Federal bankruptcy and priority check, deceased/probate check, primary-state Secretary of State business affiliations, and primary-county property/assessor lookup.</div>
+<div class="pkg-tier"><strong>Expanded — $450</strong> (subject + related entities, primary state). Everything in Basic plus UCC filings, related-entity mapping, county recorder lien/judgment review, public federal/state/county civil litigation checks, and business/professional license checks.</div>
+<div class="pkg-tier"><strong>Comprehensive — $650+</strong>, quoted after intake (multi-state / multi-entity). Everything in Expanded across multiple states and related entities, plus public asset registries (FAA aircraft, Coast Guard vessels, FMCSA, USPTO/FCC, SEC/news public footprint) and a cross-state collectability and gap summary.</div>
+</div>
+<div class="incl"><h4>What’s included</h4><ul>
+<li>A branded NPR written report at the tier ordered</li>
+<li>Verified findings and honest gap reporting</li>
+</ul></div>
+<div class="excl"><h4>Not included</h4><ul>
+<li>Guaranteed current phone numbers, emails, or home addresses (paid skip-trace databases)</li>
+<li>Credit reports, bank balances, or SSN lookups</li>
+<li>DMV/titled-vehicle records (DPPA-restricted)</li>
+<li>Gated databases</li>
+<li>Subject contact</li>
+<li>Legal conclusions</li>
+</ul></div></article>
+<article class="card pkg"><p class="pkg-kicker">Add-on</p><h3>County Recording / Lien &amp; Document Filing</h3>
+<p class="pkg-price">$299 e-recording / $399 mail-in <span class="small">+ county and vendor fees</span></p>
+<p>Recording lien releases/satisfactions, notices of interest, memorandums, UCC-1/UCC-3 filings, deeds of trust, or assignments (convenience service). Eligibility is checked before quoting. If e-recording isn’t confirmed, mail-in is quoted upfront. If a county rejects an e-recording after payment, NPR switches to mail-in with no added NPR fee.</p>
+<div class="incl"><h4>What’s included</h4><ul>
+<li>Submission</li>
+<li>Filing tracking</li>
+<li>The recorded copy once returned</li>
+</ul></div>
+<div class="excl"><h4>Not included</h4><ul>
+<li>Document drafting (billed under Document Preparation)</li>
+<li>Notarization unless separately agreed</li>
+<li>Legal advice on filing rights</li>
+<li>Enforcement</li>
+</ul></div></article>
+<article class="card pkg"><p class="pkg-kicker">Add-on</p><h3>Document Preparation</h3>
+<p class="pkg-price">$300 / $450 / $650+</p>
+<div class="pkg-tiers">
+<div class="pkg-tier"><strong>Standard template — $300.</strong> Demand letter, contractual notice of default, payoff letter, or lien release request.</div>
+<div class="pkg-tier"><strong>Customized agreement — $450.</strong> Settlement agreement, payment plan, forbearance agreement, or release.</div>
+<div class="pkg-tier"><strong>Complex or secured — $650+</strong>, quoted after intake. Deeds of trust, modifications, or multi-party/state-specific recorded instruments.</div>
+</div>
+<div class="incl"><h4>What’s included</h4><ul>
+<li>The prepared document formatted for state/county requirements</li>
+<li>A disclaimer that NPR is not a law firm and the client’s attorney should review before execution or recording</li>
+</ul></div>
+<div class="excl"><h4>Not included</h4><ul>
+<li>Legal advice</li>
+<li>Attorney review</li>
+<li>County recording (billed separately)</li>
+</ul></div></article>
+<article class="card pkg"><p class="pkg-kicker">Add-on</p><h3>Litigation &amp; Attorney Handoff Packages</h3>
+<p class="pkg-price">$580+ / $750+</p>
+<div class="pkg-tiers">
+<div class="pkg-tier"><strong>Standalone Attorney Handoff Package — $580+.</strong> Organized deal file, chronology, balance reconciliation, and handoff summary for counsel.</div>
+<div class="pkg-tier"><strong>Standalone Full Litigation Package — $750+.</strong> Full document organization, chronology, reconciled claim/payoff figures, email/text evidence digest, and counsel memo.</div>
+<div class="pkg-tier"><strong>Package updates.</strong> Quoted per update (for example, $300 for a supplemental update).</div>
+</div>
+<div class="incl"><h4>What’s included</h4><ul>
+<li>A turnkey, attorney-ready file package</li>
+</ul></div>
+<div class="excl"><h4>Not included</h4><ul>
+<li>Filing suit</li>
+<li>Legal representation</li>
+<li>Court costs</li>
+<li>Attorney fees</li>
+</ul></div></article>
+</div>
+<article class="card pkg" style="margin-top:1rem"><p class="pkg-kicker">Add-on</p><h3>Other repeatable add-ons</h3>
+<div class="grid g2 pkg-mini" style="margin-top:.4rem">
+<div><h4>Mechanic’s Lien Filing — $299 + filing costs</h4><p><strong>What’s included:</strong> Filing coordination and submission.</p><p><strong>Not included:</strong> Legal verification of statutory deadlines/validity and enforcement.</p></div>
+<div><h4>Contract / Lease Business Review — $170+</h4><p><strong>What’s included:</strong> Business and financial risk review of a contract or lease.</p><p><strong>Not included:</strong> A legal review or legal opinion.</p></div>
+<div><h4>Standalone Title / Lien Position Check — $150</h4><p><strong>What’s included:</strong> Review of available records to identify lien position and senior encumbrances.</p><p><strong>Not included:</strong> A title insurance commitment or attorney title opinion.</p></div>
+<div><h4>Standalone Foreclosure Watch — $150 (12 months)</h4><p><strong>What’s included:</strong> Monitoring of a senior foreclosure with sale alerts and surplus-claim preparation.</p><p><strong>Not included:</strong> Attorney-required court filings or appearances.</p></div>
+<div><h4>Standalone Payoff Statement — $150</h4><p><strong>What’s included:</strong> Itemized payoff calculation and statement.</p><p><strong>Not included:</strong> Negotiation or collection outreach.</p></div>
+</div></article>
+</div></section>
+<section id="hourly" style="background:#fff"><div class="wrap"><h2>Hourly rates</h2>
+<p>Outside a package, work is billed in 15-minute increments, only with a written estimate and client approval beforehand.</p>
+<div class="grid g2 hourly">
+<article class="card pkg"><p class="pkg-kicker">Hourly</p><h3>Ancillary / admin work</h3>
+<p class="pkg-price">$95/hr</p>
+<p>Document gathering, public records requests, mailings, routine status tracking.</p></article>
+<article class="card pkg"><p class="pkg-kicker">Hourly</p><h3>Focused recovery work</h3>
+<p class="pkg-price">$195/hr</p>
+<p>Targeted negotiation support, custom research beyond a package, counsel or title coordination.</p></article>
+</div></div></section>
+<section id="submit" class="lender-band"><div class="wrap grid g2"><div><h2>Submit a loan for review</h2><p>Confidential. Tell us which package you are considering, or ask for a free basic intake consult.</p></div>
 <form class="lead card" novalidate><input type="hidden" name="form" value="loan-recovery">
 <label for="l-n">Your name</label><input id="l-n" name="name" required autocomplete="name"><label for="l-co">Company / lending entity</label><input id="l-co" name="company">
 <label for="l-e">Email</label><input id="l-e" name="email" type="email" required autocomplete="email"><label for="l-p">Phone</label><input id="l-p" name="phone" type="tel" autocomplete="tel">
@@ -231,7 +439,7 @@ PAGES=[('/how-it-works/','How it works','Our simple four-step process for recove
 ('/faq/','FAQ','Answers to common questions about surplus funds recovery.'),
 ('/beware-of-scams/','How to avoid surplus funds scams','How to verify any surplus funds offer, including ours.'),
 ('/about/','About','Who we are and why we do this work.'),
-('/loan-recovery/','Private loan recovery for lenders','Attorney-led recovery for private money and hard money real estate lenders with non-performing loans.')]
+('/loan-recovery/','Private loan recovery for lenders',LOAN_DESC)]
 L=['# North Peak Recovery','','> If your home sold at a foreclosure or tax auction for more than you owed, money may be waiting for you. Free, no-pressure check, nationwide.','',
 'North Peak Recovery (northpeakrecovery.com) helps former owners find surplus funds after a foreclosure or tax sale, nationwide. At a foreclosure or tax sale, the home is sold to pay what was owed. If bidding goes higher than the debt, costs and other liens, the money left over, called surplus funds, overages or excess proceeds, usually belongs to the former owner (or heirs).','',
 '- A free look at public records.','- No upfront fees. If the claim succeeds, the fee comes out of the recovered funds at the rate in the written agreement. If it does not succeed, the owner owes nothing.','- North Peak Recovery never asks for a Social Security number to check.','- You can often file a claim yourself, at no cost, and we will say so when that is the case.','- Some states cap or restrict these fees. We follow the rules where the home was sold.','- Surplus funds guides for all 50 states and DC.','',
@@ -258,7 +466,7 @@ class MD(HTMLParser):
         if tag=='a' and 'btn' in (a.get('class') or ''): s.btn+=1; return
         if tag=='div' and 'step' in (a.get('class') or '').split(): s.step=True; return  # step numbers 1-4
         if tag=='span': s.cur+=' '
-        if tag in ('h1','h2','h3','h4','p','li','summary','div','article','section','details','tr','br','ul','ol','dt','dd'):
+        if tag in ('h1','h2','h3','h4','p','li','summary','div','article','section','details','tr','br','ul','ol','dt','dd','nav'):
             s.flush()
             s.pre={'h1':'# ','h2':'## ','h3':'### ','h4':'#### ','summary':'### ','li':'- '}.get(tag,'')
         if tag=='a':
@@ -270,7 +478,7 @@ class MD(HTMLParser):
         if tag=='a' and s.btn: s.btn-=1; return
         if tag=='div' and s.step: s.step=False; return
         if tag=='a' and s.href: s.cur+=f']({s.href})'; s.href=None; return
-        if tag in ('h1','h2','h3','h4','p','li','summary','div','article','section','details','tr','ul','ol','dt','dd'): s.flush()
+        if tag in ('h1','h2','h3','h4','p','li','summary','div','article','section','details','tr','ul','ol','dt','dd','nav'): s.flush()
     def handle_data(s,d):
         if not s.skip and not s.btn and not s.step: s.cur+=d
 def page_md(path,title=''):

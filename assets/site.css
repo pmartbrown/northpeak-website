@@ -48,3 +48,40 @@ footer.site{background:var(--ink);color:#e6ecf5;padding:2rem 0;margin-top:2rem;f
 .err{color:#a1260d;font-weight:600}
 
 .hp{position:absolute;left:-9999px;height:1px;width:1px;overflow:hidden}
+
+/* Loan recovery packages */
+.pkg-jump{margin:1.15rem 0 0}
+.pkg-jump ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.pkg-jump a{display:inline-flex;align-items:center;min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .95rem;text-decoration:none;color:var(--ink);font-weight:600;font-size:.95rem}
+.pkg-jump a:hover,.pkg-jump a:focus-visible{border-color:var(--brand);color:var(--brand-dk)}
+.lender section[id],.lender #packages{scroll-margin-top:6rem}
+@media(max-width:759px){
+  .lender section[id],.lender #packages{scroll-margin-top:11rem}
+}
+.pkg{display:flex;flex-direction:column;gap:.55rem;min-width:0}
+.pkg h3{margin:0;font-size:1.15rem;line-height:1.3}
+.pkg h4{margin:.35rem 0 .2rem;font-size:.95rem}
+.pkg p{margin:0}
+.pkg ul{margin:.15rem 0 0;padding-left:1.15rem}
+.pkg li{margin:.2rem 0}
+.pkg-price{font-weight:800;color:var(--brand-dk);font-size:1.12rem;margin:0}
+.pkg-price .small{display:block;font-weight:600;margin-top:.2rem}
+.pkg-kicker{text-transform:uppercase;letter-spacing:.06em;font-size:.75rem;font-weight:700;color:var(--brand-dk);margin:0}
+.pkg.featured{border-color:#9fc4b6;box-shadow:0 0 0 1px #9fc4b6}
+.pkg .incl h4{color:var(--brand-dk)}
+.pkg .excl h4{color:var(--muted)}
+.pkg-note{background:#eef1f6;border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.15rem;margin-top:1.15rem}
+.pkg-tiers{display:grid;gap:.75rem;margin-top:.35rem}
+.pkg-tier{border-top:1px dashed var(--line);padding-top:.7rem}
+.pkg-tier:first-child{border-top:0;padding-top:0}
+.pkg-tier strong{color:var(--ink)}
+.pkg-mini h3{font-size:1.05rem}
+.pkg-mini h4{margin:.7rem 0 .25rem}
+.pkg-mini p{margin:.15rem 0}
+.hourly .pkg-price{font-size:1.35rem}
+.lender .hero .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.1rem}
+.lender .hero .lead{max-width:44rem}
+@media(min-width:760px){
+  .pkg-core{grid-template-columns:1fr 1fr}
+  .pkg-addons{grid-template-columns:1fr 1fr}
+}
