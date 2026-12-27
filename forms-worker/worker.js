@@ -12,7 +12,8 @@ const ORIGINS = new Set([
 const FORMS = {
   c: "Check my funds",
   "consultation-post-sale": "Free consultation (after a sale)",
-  "consultation-pre-sale": "Free consultation (before a sale)"
+  "consultation-pre-sale": "Free consultation (before a sale)",
+  "loan-recovery": "Loan recovery file review"
 };
 const EMAIL_RE = /^[^\s@<>"(),;:]+@[^\s@<>"(),;:]+\.[A-Za-z]{2,}$/;
 const MAX_PER_IP_PER_HOUR = 8;
@@ -145,6 +146,11 @@ export default {
     const consent = line(fd.get("consent"), 10);
     const saleType = allValues(fd, "sale_type", 40, 120);
     const bestTime = allValues(fd, "best_time", 40, 120);
+    const lendingEntity = line(fd.get("lending_entity"), 160);
+    const balance = line(fd.get("balance"), 40);
+    const loanStatus = line(fd.get("loan_status"), 80);
+    const details = line(fd.get("details"), 2000);
+    const selection = line(fd.get("selection"), 4000);
     const page = line(fd.get("page"), 200);
     const source = line(fd.get("source"), 40);
     const digits = phone.replace(/\D/g, "").length;
@@ -175,6 +181,11 @@ export default {
       ["Type of sale", saleType],
       ["Best time to reach you", bestTime],
       ["Contact preference", contactPref],
+      ["Lending entity", lendingEntity],
+      ["Approx. balance", balance],
+      ["Loan status", loanStatus],
+      ["Notes", details],
+      ["Package selection", selection],
       ["Consent", consent || "not checked"],
       ["Page", page],
       ["Source", source]
