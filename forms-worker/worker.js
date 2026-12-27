@@ -13,7 +13,8 @@ const FORMS = {
   c: "Check my funds",
   "consultation-post-sale": "Free consultation (after a sale)",
   "consultation-pre-sale": "Free consultation (before a sale)",
-  "loan-recovery": "Loan recovery file review"
+  "loan-recovery": "Loan recovery file review",
+  "map-modal": "Homepage map check"
 };
 const EMAIL_RE = /^[^\s@<>"(),;:]+@[^\s@<>"(),;:]+\.[A-Za-z]{2,}$/;
 const MAX_PER_IP_PER_HOUR = 8;
