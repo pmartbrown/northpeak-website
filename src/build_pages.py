@@ -477,7 +477,7 @@ def loan_recovery_body():
 <div class="check"><label><input type="checkbox" name="consent" value="yes" required><span>I confirm this is a business-purpose loan and agree to be contacted about it.</span></label></div>
 <p class="err" aria-live="polite"></p>
 <button class="lr-btn lr-btn-primary lr-btn-block" type="submit">Send Selection &amp; Book Call with Keefer</button>
-<p class="small">Confidential. Your current package selection is attached automatically. Nothing is charged on this page.</p>
+<p class="small lr-form-help">Confidential. Your current package selection is attached automatically. Nothing is charged on this page.</p>
 </form>
 </div>
 <aside class="lr-sum-card">

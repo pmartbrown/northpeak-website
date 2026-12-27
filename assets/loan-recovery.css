@@ -99,6 +99,7 @@ p{margin:0 0 12px;color:var(--body)}
 .lr-btn-ghost:hover{border-color:var(--emerald);color:var(--emerald-dk)}
 .lr-btn-block{width:100%}
 .lr-btn[disabled]{opacity:.65;cursor:wait}
+.lr-form-help{margin-top:10px}
 
 /* Hero */
 .lr-hero{
@@ -397,12 +398,45 @@ section[id],#package-builder,#book-with-keefer,#quick-match,#intake,#hourly{scro
   .lr-trust li:nth-child(2){border-right:0}
   .lr-trust li:nth-child(1),.lr-trust li:nth-child(2){border-bottom:1px solid var(--line)}
 }
+@media(max-width:767px){
+  .lr-nav{
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px 12px;
+    min-height:0;
+    padding-top:8px;
+    padding-bottom:6px;
+  }
+  .lr-logo{order:1}
+  .lr-header-cta{
+    order:2;
+    margin-left:0;
+    min-height:40px;
+    padding:0 12px;
+    font-size:13px;
+    white-space:nowrap;
+  }
+  .lr-header nav{
+    order:3;
+    flex:1 1 100%;
+    min-width:0;
+    overflow-x:auto;
+    white-space:nowrap;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .lr-header nav::-webkit-scrollbar{display:none}
+  .lr-header nav ul{
+    flex-wrap:nowrap;
+    justify-content:flex-start;
+    gap:0 14px;
+    white-space:nowrap;
+  }
+  .lr-header nav a{padding:4px 0 8px;white-space:nowrap}
+}
 @media(max-width:759px){
   .lr-wrap,.lr-wrap-hero{padding:0 16px}
-  .lr-nav{flex-wrap:wrap;gap:10px}
-  .lr-header nav{order:3;flex:1 1 100%}
-  .lr-header nav ul{justify-content:flex-start}
-  .lr-header-cta{margin-left:auto}
   .lr-hero h1{max-width:none;font-size:34px}
   .lr-section{padding:48px 0}
   .lr-trust ul{grid-template-columns:1fr}
@@ -414,5 +448,5 @@ section[id],#package-builder,#book-with-keefer,#quick-match,#intake,#hourly{scro
   .pkg-amt{font-size:30px}
   .lr-tray .lr-btn{width:100%}
   .lr-btn{white-space:normal;text-align:center}
-  section[id],#package-builder,#book-with-keefer,#quick-match,#intake,#hourly{scroll-margin-top:120px}
+  section[id],#package-builder,#book-with-keefer,#quick-match,#intake,#hourly{scroll-margin-top:96px}
 }
