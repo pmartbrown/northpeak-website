@@ -509,7 +509,7 @@ def loan_recovery_body():
 
 page('/loan-recovery/','Private loan recovery for lenders | North Peak Recovery',LOAN_DESC,
 loan_recovery_body(),'lender',ld=(LOAN_LD,),extra_js=('/assets/loan-recovery.js',),
-stylesheet='/assets/loan-recovery.css',head_extra=LOAN_FONTS,header=LOAN_HEADER,footer=LOAN_FOOTER,load_site_js=False)
+stylesheet='/assets/loan-recovery.css?v=2',head_extra=LOAN_FONTS,header=LOAN_HEADER,footer=LOAN_FOOTER,load_site_js=False)
 
 legal=lambda t:t
 simple('/privacy/','Privacy Policy | North Peak Recovery','How we collect and use information.','Privacy Policy',legal(f'<p>We collect the information you submit (name, contact details, property details) to research and respond to your inquiry. We do not sell your personal information. We use service providers (e.g., hosting, CRM) to operate. Phone and text contact happens only with your consent; reply STOP to opt out.</p>'))
