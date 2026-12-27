@@ -7,6 +7,18 @@
   var root=document.body;
   if(!root.classList.contains('lender'))return;
 
+  function stayOnLoanRecoveryTop(e){
+    e.preventDefault();
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+    if(history.replaceState)history.replaceState(null,'',location.pathname+location.search);
+  }
+  var logo=document.querySelector('.lr-logo');
+  if(logo)logo.addEventListener('click',stayOnLoanRecoveryTop);
+  document.querySelectorAll('.lr-header nav a[href="/loan-recovery/"]').forEach(function(a){
+    a.addEventListener('click',stayOnLoanRecoveryTop);
+  });
+
   var API_BASE='https://northpeak-forms.aged-field-fe53.workers.dev';
   var SUBMIT_PATH='/api/submissions';
 

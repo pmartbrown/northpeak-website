@@ -22,7 +22,7 @@ LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 12 9l5 8 4-6 9 
 def ld_tag(obj): return '<script type="application/ld+json">'+json.dumps(obj,separators=(',',':'),ensure_ascii=False)+'</script>'
 
 def page(path,title,desc,body,cls='',canonical=True,robots=None,ld=(),extra_js=(),footer_tagline=None,footer_disclaimer=None,stylesheet='/assets/site.css',head_extra='',header=None,footer=None,load_site_js=True):
-    nav=[('/how-it-works/','How it works'),('/what-are-surplus-funds/','Surplus funds'),('/states/','States'),('/faq/','FAQ'),('/about/','About'),('/beware-of-scams/','Avoid scams')]
+    nav=[('/how-it-works/','How it works'),('/what-are-surplus-funds/','Surplus funds'),('/states/','States'),('/faq/','FAQ'),('/about/','About'),('/beware-of-scams/','Avoid scams'),('/loan-recovery/','Loan Recovery')]
     navh=''.join(f'<li><a href="{h}">{t}</a></li>' for h,t in nav)
     robots_tag=f'<meta name="robots" content="{html.escape(robots)}">' if robots else ''
     canon_tag=f'<link rel="canonical" href="{SITE}{path}">' if canonical else ''
@@ -228,7 +228,7 @@ LOAN_FONTS='''<link rel="preconnect" href="https://fonts.googleapis.com"><link r
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 '''
 LOAN_NAV=''.join(f'<li><a href="{h}">{t}</a></li>' for h,t in [('/how-it-works/','How it works'),('/what-are-surplus-funds/','Surplus funds'),('/states/','States'),('/faq/','FAQ'),('/about/','About'),('/beware-of-scams/','Avoid scams')])
-LOAN_HEADER=f'''<header class="lr-header"><div class="lr-wrap lr-nav"><a class="lr-logo" href="/">{LOGO} North Peak Recovery</a>
+LOAN_HEADER=f'''<header class="lr-header" id="top"><div class="lr-wrap lr-nav"><a class="lr-logo" href="#top" aria-label="Back to top of Loan Recovery">{LOGO} North Peak Recovery</a>
 <nav aria-label="Main"><ul>{LOAN_NAV}<li><a href="/loan-recovery/" aria-current="page">Loan Recovery</a></li></ul></nav>
 <a class="lr-btn lr-btn-book lr-header-cta lr-book-link" data-anchor="#book-with-keefer" href="#book-with-keefer">Book with Keefer</a></div></header>'''
 LOAN_FOOTER='''<footer class="lr-footer"><div class="lr-wrap lr-footer-grid">
