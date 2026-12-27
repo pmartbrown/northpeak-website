@@ -39,6 +39,7 @@ def page(path,title,desc,body,cls='',canonical=True,robots=None,ld=(),extra_js=(
     site_js='<script src="/assets/site.js"></script>' if load_site_js else ''
     doc=f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
 {canon_tag}{robots_tag}<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 {head_extra}<link rel="stylesheet" href="{stylesheet}">

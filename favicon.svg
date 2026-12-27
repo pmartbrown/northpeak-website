@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="North Peak Recovery">
+  <rect width="32" height="32" rx="6" fill="#ffffff"/>
+  <path d="M2 27 12 9l5 8 4-6 9 16z" fill="#1f6f5c"/>
+  <circle cx="25" cy="7" r="3.5" fill="#f2b544"/>
+</svg>
