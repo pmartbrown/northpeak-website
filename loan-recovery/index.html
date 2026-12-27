@@ -5,7 +5,7 @@
 <link rel="canonical" href="https://northpeakrecovery.com/loan-recovery/"><meta property="og:title" content="Private loan recovery for lenders | North Peak Recovery"><meta property="og:description" content="Recovery packages for private money and hard money real estate lenders with non-performing loans. North Peak Recovery is not a law firm; licensed attorneys handle litigation and enforcement.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/loan-recovery.css?v=4">
+<link rel="stylesheet" href="/assets/loan-recovery.css?v=5">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://northpeakrecovery.com/#org","name":"North Peak Recovery","url":"https://northpeakrecovery.com/","description":"Helping former owners find surplus funds after a foreclosure or tax sale, nationwide.","address":{"@type":"PostalAddress","streetAddress":"1873 West Traverse Parkway, Suite E 521","addressLocality":"Lehi","addressRegion":"UT","postalCode":"84043","addressCountry":"US"},"areaServed":"US","founder":[{"@type":"Person","name":"Paul Brown","jobTitle":"Co-Founder"},{"@type":"Person","name":"Keefer Brown","jobTitle":"Co-Founder"}]},{"@type":"WebSite","@id":"https://northpeakrecovery.com/#website","name":"North Peak Recovery","url":"https://northpeakrecovery.com/","publisher":{"@id":"https://northpeakrecovery.com/#org"},"inLanguage":"en-US"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","@id":"https://northpeakrecovery.com/loan-recovery/#service","name":"Private loan recovery for lenders","serviceType":"Non-performing private real estate loan recovery","provider":{"@id":"https://northpeakrecovery.com/#org"},"areaServed":{"@type":"Country","name":"United States"},"url":"https://northpeakrecovery.com/loan-recovery/","audience":{"@type":"BusinessAudience","audienceType":"Private money and hard money real estate lenders"},"description":"Recovery packages for private money and hard money real estate lenders with non-performing loans. North Peak Recovery is not a law firm; licensed attorneys handle litigation and enforcement.","hasOfferCatalog":{"@type":"OfferCatalog","name":"Private loan recovery packages","itemListElement":[{"@type":"Offer","name":"Essential","price":"220","priceCurrency":"USD","description":"$220 flat, no contingency. Front-end due diligence so you know where you stand before deciding next steps."},{"@type":"Offer","name":"Plus","price":"380","priceCurrency":"USD","description":"$380 flat, no contingency. Everything in Essential, plus one formal demand letter and 12 months of senior foreclosure monitoring."},{"@type":"Offer","name":"Full","price":"699","priceCurrency":"USD","description":"$699 upfront plus contingency. Everything in Plus, plus North Peak runs the full recovery workflow toward repayment, forbearance, or settlement. Lawsuits, court filings, and legal representation are not included."},{"@type":"Offer","name":"45-Min Strategy Session & Written Action Plan","price":"495","priceCurrency":"USD","description":"A structured 45-minute strategy call and written action plan. Basic 15-minute intake file reviews remain free."}]}}</script>
 </head><body class="lender"><a class="skip" href="#main">Skip to content</a>
 <header class="lr-header"><div class="lr-wrap lr-nav"><a class="lr-logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 12 9l5 8 4-6 9 16z" fill="#1f6f5c"/><circle cx="25" cy="7" r="3.5" fill="#f2b544"/></svg> North Peak Recovery</a>
@@ -195,6 +195,7 @@
 <button type="button" class="lr-skip" data-select-core="skip" aria-pressed="false">Add-Ons / Hourly Only (Skip Core Package)</button>
 <h3 class="lr-subhead lr-addons-head">Optional add-ons / a la carte</h3>
 <p class="lr-lead lr-lead-wide">Order these on their own, or alongside a core package when the file needs a specific notice, report, filing, or counsel-ready packet.</p>
+<p class="lr-filter-note" id="lr-addon-filter-note" hidden>Items already included in your selected package are hidden below.</p>
 
 <div class="lr-addon-group">
 <h3 class="lr-subhead">Deeper Research</h3>
@@ -203,9 +204,9 @@
 <span class="lr-check" aria-hidden="true"></span>
 <p class="pkg-kicker">Add-on</p>
 <h3>Public-Records Background &amp; Asset Report</h3>
-<p class="pkg-price"><span class="pkg-amt">$195</span><span class="pkg-mod">Standalone Basic $195 · Expanded $450 · Comprehensive $650+</span></p>
+<p class="pkg-price"><span class="pkg-amt" id="lr-bg-amt">$195</span><span class="pkg-mod" id="lr-bg-mod">Standalone Basic $195 · Expanded $450 · Comprehensive $650+</span></p>
 <p>Built only from official government and lawfully public records (no restricted or gated data). Complex or multi-state files are quoted after intake.</p>
-<p class="lr-note">Basic dropped from $280. Basic is already included in Essential, Plus, and Full; the standalone option is for a la carte buyers.</p>
+<p class="lr-note" id="lr-bg-note">Basic dropped from $280. Basic is already included in Essential, Plus, and Full; the standalone option is for a la carte buyers.</p>
 <div class="lr-seg" role="group" aria-label="Background report tier" data-stop>
 <button type="button" class="lr-pill is-on" data-tier="basic" data-price="195" data-label="Basic $195">Basic $195</button>
 <button type="button" class="lr-pill" data-tier="expanded" data-price="450" data-label="Expanded $450">Expanded $450</button>
@@ -257,9 +258,9 @@
 <article class="lr-addon" data-addon="title" data-name="Title &amp; Lien Position Check" data-price="150" data-package-price="100">
 <span class="lr-check" aria-hidden="true"></span>
 <p class="pkg-kicker">Add-on</p>
-<h3>Title &amp; Lien Position Check</h3>
+<h3 id="lr-title-name">Title &amp; Lien Position Check</h3>
 <p class="pkg-price"><span class="pkg-amt" id="lr-title-amt">$150</span><span class="pkg-mod" id="lr-title-mod">$150 standalone · $100 when added to a package</span></p>
-<p>Review of available records to identify lien position and senior encumbrances. When a core package is selected, this add-on covers an extra property, extra county, or refresh at $100. Standalone is $150.</p>
+<p id="lr-title-copy">Review of available records to identify lien position and senior encumbrances. When a core package is selected, this add-on covers an extra property, extra county, or refresh at $100. Standalone is $150.</p>
 <p class="small">Not included: a title insurance commitment or attorney title opinion.</p>
 </article>
 <article class="lr-addon" data-addon="watch" data-name="Standalone Foreclosure Watch (12 mo)" data-price="150">
@@ -286,8 +287,8 @@
 <span class="lr-check" aria-hidden="true"></span>
 <p class="pkg-kicker">Add-on</p>
 <h3>Document Preparation</h3>
-<p class="pkg-price"><span class="pkg-amt">$450</span><span class="pkg-mod">Customized Agreement $450 · Complex / Recorded Instrument $650+</span></p>
-<p>Demand letters, notices of default, and payoff statements are already covered by those add-ons. Use this for customized agreements or complex recorded instruments.</p>
+<p class="pkg-price"><span class="pkg-amt" id="lr-doc-amt">$450</span><span class="pkg-mod" id="lr-doc-mod">Customized Agreement $450 · Complex / Recorded Instrument $650+</span></p>
+<p id="lr-doc-note">Demand letters, notices of default, and payoff statements are already covered by those add-ons. Use this for customized agreements or complex recorded instruments.</p>
 <div class="lr-seg" role="group" aria-label="Document preparation tier" data-stop>
 <button type="button" class="lr-pill is-on" data-tier="customized" data-price="450" data-label="Customized Agreement $450">Customized Agreement $450</button>
 <button type="button" class="lr-pill" data-tier="complex" data-price="650" data-plus="1" data-quoted="1" data-label="Complex / Recorded Instrument $650+">Complex / Recorded Instrument $650+</button>
@@ -416,4 +417,4 @@
 <div><strong>North Peak Recovery</strong><br>Helping private and hard money lenders recover stalled business-purpose real estate loans, and helping former owners find surplus funds after a foreclosure or tax sale, nationwide.<br>1873 West Traverse Parkway, Suite E 521<br>Lehi, Utah 84043</div>
 <div><a href="/check-my-funds/">Check my funds</a><br><a href="/states/">State guides</a><br><a href="/beware-of-scams/">How to avoid scams</a><br><a href="/loan-recovery/">For private lenders</a></div>
 <div><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/disclosures/">Disclosures</a><p class="small">North Peak Recovery is not a law firm and is not a government agency. We do not provide legal advice, court filings, or legal representation. Legal work is performed by independent licensed attorneys. You can always file a surplus-funds claim yourself, at no cost.</p></div>
-</div></footer><script src="/assets/loan-recovery.js?v=4"></script></body></html>
+</div></footer><script src="/assets/loan-recovery.js?v=5"></script></body></html>

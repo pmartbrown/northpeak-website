@@ -351,6 +351,13 @@ a.lr-btn-white:visited:hover{background:#F8FAFC;color:#0B1320;border-color:#CBD5
   background:#F8FAFC;border:1px solid var(--line);
   font-size:13px;color:var(--caption);line-height:1.45;
 }
+.lr-filter-note{
+  margin:-8px 0 18px;
+  font-size:13px;
+  color:var(--caption);
+  line-height:1.45;
+}
+.lr-addon[hidden],.lr-mini[hidden],.lr-pill[hidden]{display:none!important}
 
 /* Comparison table */
 .lr-compare{margin:36px 0 8px}
