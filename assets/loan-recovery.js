@@ -1,8 +1,8 @@
 /* Loan recovery package builder. Vanilla JS, no dependencies. */
 (function(){
-  // Drop Keefer's live Calendly / Cal.com / Google Calendar URL here when it arrives.
-  // Example: var KEEFER_BOOKING_URL = "https://cal.com/keefer/intake";
-  var KEEFER_BOOKING_URL = "";
+  // Drop the live Calendly / Cal.com / Google Calendar intake URL here when it arrives.
+  // Example: var INTAKE_BOOKING_URL = "https://cal.com/northpeak/intake";
+  var INTAKE_BOOKING_URL = "";
 
   var root=document.body;
   if(!root.classList.contains('lender'))return;
@@ -316,19 +316,21 @@
       sel.addons.forEach(function(a){lines.push('- '+a.label+(a.hourly?'':' ('+money(a.price)+(a.plus?'+':'')+')'))});
     }else lines.push('Add-ons: none');
     lines.push(totalLine(sel));
+    if(sel.strategy)lines.push('After payment: book a 15-min free prep call so our team can prepare for your full Strategy Session.');
+    else if(kickoffRequested())lines.push('Also requested: free 15-minute intake call.');
     lines.push('');
     lines.push('Free initial intake consult. Written agreement before any paid work begins.');
     lines.push('North Peak Recovery is not a law firm and does not provide legal advice, court filings, or legal representation.');
     return lines.join('\n');
   }
   function bookingHref(text){
-    if(!KEEFER_BOOKING_URL)return '';
-    var url=KEEFER_BOOKING_URL;
+    if(!INTAKE_BOOKING_URL)return '';
+    var url=INTAKE_BOOKING_URL;
     var join=url.indexOf('?')>=0?'&':'?';
     return url+join+'notes='+encodeURIComponent(text||summaryText());
   }
   function mailHref(text){
-    return 'mailto:keefer@northpeakrecovery.com?subject='+encodeURIComponent('Loan recovery file review — package selection')+'&body='+encodeURIComponent(text||summaryText());
+    return 'mailto:paul@northpeakrecovery.com?subject='+encodeURIComponent('Loan recovery intake — package selection')+'&body='+encodeURIComponent(text||summaryText());
   }
   function applyBookingLinks(){
     var text=summaryText();
@@ -343,15 +345,15 @@
         a.setAttribute('href',mail);
         a.removeAttribute('target');
       }else{
-        a.setAttribute('href',a.getAttribute('data-anchor')||'#book-with-keefer');
+        a.setAttribute('href',a.getAttribute('data-anchor')||'#book-intake-call');
         a.removeAttribute('target');
       }
     });
     if(emailBtn)emailBtn.setAttribute('href',mail);
     if(bookBtn&&booked)bookBtn.setAttribute('href',booked);
-    if(KEEFER_BOOKING_URL&&embed&&!embed.dataset.ready){
+    if(INTAKE_BOOKING_URL&&embed&&!embed.dataset.ready){
       embed.hidden=false;
-      embed.innerHTML='<iframe title="Pick a time with Keefer" src="'+KEEFER_BOOKING_URL.replace(/"/g,'')+'" loading="lazy"></iframe>';
+      embed.innerHTML='<iframe title="Pick a time for your free 15-minute intake call" src="'+INTAKE_BOOKING_URL.replace(/"/g,'')+'" loading="lazy"></iframe>';
       embed.dataset.ready='1';
     }
   }
@@ -366,7 +368,7 @@
     else refreshTierCard(doc,docAmt,docMod,'Customized Agreement $450 · Complex / Recorded Instrument $650+');
     var html='';
     if(!hasSelection(sel)){
-      html='<p class="lr-sum-empty">No package selected yet. You can still book a free file review.</p>';
+      html='<p class="lr-sum-empty">No package selected yet. You can still book a free 15-minute intake call.</p>';
     }else{
       if(sel.core)html+='<div class="lr-sum-row"><span>'+sel.core.name+'</span><span>'+money(sel.core.price)+(sel.contingency?' + cont.':'')+'</span></div>';
       else if(sel.skip)html+='<div class="lr-sum-row"><span>Add-ons / hourly only</span><span>—</span></div>';
@@ -515,14 +517,9 @@
       ta.remove();
     }
   });
-  var trayCta=document.getElementById('lr-tray-cta');
-  if(trayCta)trayCta.addEventListener('click',function(e){
-    if(KEEFER_BOOKING_URL)return;
-    e.preventDefault();renderSummary();scrollToId('book-with-keefer');
-  });
-  document.querySelectorAll('a[href="#book-with-keefer"],a[href="#package-builder"]').forEach(function(a){
+  document.querySelectorAll('a[href="#book-intake-call"],a[href="#package-builder"]').forEach(function(a){
     a.addEventListener('click',function(e){
-      if(KEEFER_BOOKING_URL && a.classList.contains('lr-book-link'))return;
+      if(INTAKE_BOOKING_URL && a.classList.contains('lr-book-link'))return;
       var id=a.getAttribute('href').slice(1);
       if(!document.getElementById(id))return;
       e.preventDefault();renderSummary();scrollToId(id);
@@ -537,7 +534,7 @@
       renderSummary();
       if(!form.checkValidity()){form.reportValidity();return}
       var btn=form.querySelector('[type=submit]');
-      var btnText=btn?btn.textContent:'Send Selection & Book Call with Keefer';
+      var btnText=btn?btn.textContent:'Schedule 15 Min Free Call';
       if(btn){btn.disabled=true;btn.textContent='Sending…'}
       var fd=new FormData(form);
       fd.append('source','northpeak');
@@ -547,18 +544,18 @@
       }).then(function(res){
         if(!res.ok)throw 0;
         var t=document.createElement('div');t.className='thanks';t.setAttribute('role','status');t.tabIndex=-1;
-        var extra=KEEFER_BOOKING_URL?'<p><a class="lr-btn lr-btn-book lr-book-link" data-fallback="mail" href="'+bookingHref()+'">Book a time with Keefer</a></p>':'<p><a class="lr-btn lr-btn-book" href="'+mailHref()+'">Email this selection to Keefer</a></p>';
-        t.innerHTML='<h3>Thank you. Keefer has your selection.</h3><p>He will review the file notes and follow up about the free 15-minute intake call. A written agreement is required before any paid work begins.</p>'+extra;
+        var extra=INTAKE_BOOKING_URL?'<p><a class="lr-btn lr-btn-book lr-book-link" data-fallback="mail" href="'+bookingHref()+'">Book a free 15-minute intake call</a></p>':'<p><a class="lr-btn lr-btn-book" href="'+mailHref()+'">Email this selection to our team</a></p>';
+        t.innerHTML='<h3>Thank you. Our team has your selection.</h3><p>Our team will review the loan notes and follow up about the free 15-minute intake call. A written agreement is required before any paid work begins.</p>'+extra;
         form.replaceWith(t);t.focus();
         applyBookingLinks();
       }).catch(function(){
         if(btn){btn.disabled=false;btn.textContent=btnText}
-        if(err)err.textContent='Something went wrong sending this. Please try again, or email keefer@northpeakrecovery.com.';
+        if(err)err.textContent='Something went wrong sending this. Please try again, or email paul@northpeakrecovery.com.';
       });
     });
   }
 
-  if(KEEFER_BOOKING_URL){
+  if(INTAKE_BOOKING_URL){
     if(bookLive)bookLive.hidden=false;
     if(bookEmail)bookEmail.hidden=true;
   }else{
@@ -570,10 +567,122 @@
   var CHECKOUT_PATH='/api/checkout';
   var payBtn=document.getElementById('lr-pay-btn');
   var payNote=document.getElementById('lr-pay-note');
+  var trayPay=document.getElementById('lr-tray-pay');
+  var trayCall=document.getElementById('lr-tray-call');
+  var callBtn=document.getElementById('lr-call-btn');
+  var kickoffWrap=document.getElementById('lr-kickoff-wrap');
+  var kickoffCall=document.getElementById('lr-kickoff-call');
+  var strategyPrepNote=document.getElementById('lr-strategy-prep-note');
+  var formCard=document.getElementById('intake');
   var copyLinkBtn=document.getElementById('lr-copy-link');
   var copyLinkStatus=document.getElementById('lr-copy-link-status');
   var paidBanner=document.getElementById('lr-paid-banner');
+  var paidBannerInner=document.getElementById('lr-paid-banner-inner');
   var payBusy=false;
+
+  function kickoffRequested(){
+    return !!(kickoffCall&&kickoffCall.checked&&!state.strategy);
+  }
+  function prefersReducedMotion(){
+    return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function clearFormPath(){
+    if(formCard){
+      formCard.classList.remove('is-pay-path','is-call-path');
+    }
+    if(payBtn)payBtn.classList.remove('is-focus-target');
+    if(callBtn)callBtn.classList.remove('is-focus-target');
+  }
+  function focusSoon(el){
+    if(!el)return;
+    setTimeout(function(){
+      try{el.focus({preventScroll:true})}catch(e){try{el.focus()}catch(err){}}
+    },prefersReducedMotion()?0:280);
+  }
+  function prefillCallNotes(kind){
+    var notes=document.getElementById('l-d');
+    if(!notes)return;
+    var current=String(notes.value||'').trim();
+    if(kind==='strategy-prep'){
+      var prep='Strategy Session 15-min prep call — please schedule so our team can prepare for your full Strategy Session.';
+      if(!current)notes.value=prep;
+      else if(current.indexOf('Strategy Session 15-min prep call')<0)notes.value=current+'\n'+prep;
+    }else if(kind==='kickoff'){
+      var kick='Please schedule a free 15-minute intake call.';
+      if(!current)notes.value=kick;
+      else if(current.indexOf('free 15-minute intake call')<0)notes.value=current+'\n'+kick;
+    }
+  }
+  function openCallScheduling(kind){
+    if(kind)prefillCallNotes(kind);
+    renderSummary();
+    if(INTAKE_BOOKING_URL){
+      window.open(bookingHref(summaryText()),'_blank','noopener');
+      return;
+    }
+    focusCallPath();
+  }
+  function focusPayPath(){
+    renderSummary();
+    clearFormPath();
+    if(formCard)formCard.classList.add('is-pay-path');
+    if(payBtn)payBtn.classList.add('is-focus-target');
+    scrollToId('book-intake-call');
+    var nameEl=document.getElementById('l-n');
+    if(nameEl&&!String(nameEl.value||'').trim())focusSoon(nameEl);
+    else if(payBtn&&!payBtn.disabled)focusSoon(payBtn);
+    else focusSoon(nameEl||payBtn);
+  }
+  function focusCallPath(){
+    renderSummary();
+    clearFormPath();
+    if(formCard)formCard.classList.add('is-call-path');
+    if(callBtn)callBtn.classList.add('is-focus-target');
+    scrollToId('book-intake-call');
+    var nameEl=document.getElementById('l-n');
+    if(nameEl&&!String(nameEl.value||'').trim())focusSoon(nameEl);
+    else focusSoon(callBtn||nameEl);
+  }
+  function updateCallPayUi(){
+    var strategyOn=!!state.strategy;
+    if(strategyPrepNote)strategyPrepNote.hidden=!strategyOn;
+    if(kickoffWrap)kickoffWrap.hidden=strategyOn;
+    if(strategyOn&&kickoffCall)kickoffCall.checked=false;
+  }
+  function paidCallHref(kind){
+    if(!INTAKE_BOOKING_URL)return '';
+    var extra=kind==='strategy-prep'
+      ?'Strategy Session 15-min prep call — please schedule so our team can prepare for your full Strategy Session.'
+      :'Please schedule a free 15-minute intake call.';
+    return bookingHref(extra);
+  }
+  function renderPaidBanner(){
+    if(!paidBanner||!paidBannerInner)return;
+    var q=new URLSearchParams(location.search);
+    if(q.get('paid')!=='1')return;
+    var strategyPaid=q.get('strategy')==='1';
+    paidBanner.hidden=false;
+    paidBanner.classList.toggle('is-strategy',strategyPaid);
+    var thanks='<p><strong>Payment received — thank you!</strong> Our team has your order details and will follow up shortly with your written agreement and next steps. Questions? Email <a href="mailto:paul@northpeakrecovery.com">paul@northpeakrecovery.com</a>.</p>';
+    if(strategyPaid){
+      var href=paidCallHref('strategy-prep');
+      var cta=href
+        ?'<a class="lr-btn lr-btn-pay" href="'+href.replace(/"/g,'')+'" target="_blank" rel="noopener">Book Your 15-Min Prep Call</a>'
+        :'<button type="button" class="lr-btn lr-btn-pay" id="lr-paid-call" data-call-kind="strategy-prep">Book Your 15-Min Prep Call</button>';
+      paidBannerInner.innerHTML='<p><strong>Payment received — thank you!</strong> Your next step is to book your initial 15-minute free intake call so our team can prepare for your full Strategy Session.</p><div class="lr-paid-actions">'+cta+'</div><p>Questions? Email <a href="mailto:paul@northpeakrecovery.com">paul@northpeakrecovery.com</a>.</p>';
+    }else{
+      var kickHref=paidCallHref('kickoff');
+      var kickCta=kickHref
+        ?'<a class="lr-btn lr-btn-call" href="'+kickHref.replace(/"/g,'')+'" target="_blank" rel="noopener">Schedule 15 Min Free Call</a>'
+        :'<button type="button" class="lr-btn lr-btn-call" id="lr-paid-call" data-call-kind="kickoff">Schedule 15 Min Free Call</button>';
+      paidBannerInner.innerHTML=thanks+'<div class="lr-paid-actions">'+kickCta+'</div>';
+    }
+    var paidCall=document.getElementById('lr-paid-call');
+    if(paidCall)paidCall.addEventListener('click',function(){
+      openCallScheduling(paidCall.getAttribute('data-call-kind')||'');
+    });
+    try{paidBanner.focus({preventScroll:true})}catch(e){}
+  }
 
   function addonToken(id){
     var el=addonEl(id);
@@ -598,7 +707,7 @@
   }
   function selectionLink(){
     var params=selectionParams();
-    return location.origin+'/loan-recovery/'+(params.length?'?'+params.join('&'):'')+'#book-with-keefer';
+    return location.origin+'/loan-recovery/'+(params.length?'?'+params.join('&'):'')+'#book-intake-call';
   }
   function checkoutPayload(form){
     var sel=selection();
@@ -623,35 +732,51 @@
       consent:fd.get('consent')==='yes'?'yes':'',
       packageId:sel.core?sel.core.id:'none',
       strategy:!!sel.strategy,
+      kickoff_call:kickoffRequested()?'yes':'',
       addons:adds
     };
   }
   function needsQuote(sel){
     return !!(sel.plus||sel.quoted||sel.hourly||sel.county);
   }
-  function updatePay(){
-    if(!payBtn)return;
-    var sel=selection();
+  function payState(sel){
     var label='Pay Now & Start';
+    var trayLabel='Pay Now & Start';
     var note='';
     var enabled=false;
     if(!hasSelection(sel)||(!sel.core&&!sel.strategy&&!sel.addons.length)){
-      note='Choose a package or fixed-price add-on to pay online, or send your details for a free file review.';
+      note='Choose a package or fixed-price add-on to pay online, or schedule a free 15-min call.';
     }else if(needsQuote(sel)){
       label='Pay Now & Start — quote needed';
-      note='Your selection includes quoted, “+”, or hourly items that need a quick review first. Use “Send Selection & Book Call with Keefer” and we’ll confirm the exact price before any payment.';
+      trayLabel='Quote required';
+      note='Your selection includes quoted, “+”, or hourly items that need a quick review first. Use “Schedule 15 Min Free Call” and we’ll confirm the exact price before any payment.';
     }else if(!(sel.total>0)){
       note='Choose a package or fixed-price add-on to pay online.';
     }else{
       enabled=true;
       label='Pay Now & Start ('+money(sel.total)+')';
+      trayLabel=label;
       if(sel.contingency)note='You pay the $699 upfront fee only. The Full package contingency is never charged upfront.';
+      if(sel.strategy)note=(note?note+' ':'')+'After payment, book your initial 15-minute free intake call so our team can prepare for your full Strategy Session.';
     }
-    payBtn.textContent=payBusy?'Opening secure checkout…':label;
-    payBtn.disabled=payBusy||!enabled;
-    payBtn.setAttribute('aria-disabled',payBtn.disabled?'true':'false');
+    return {label:label,trayLabel:trayLabel,note:note,enabled:enabled};
+  }
+  function updatePay(){
+    var sel=selection();
+    var info=payState(sel);
+    updateCallPayUi();
+    if(payBtn){
+      payBtn.textContent=payBusy?'Opening secure checkout…':info.label;
+      payBtn.disabled=payBusy||!info.enabled;
+      payBtn.setAttribute('aria-disabled',payBtn.disabled?'true':'false');
+    }
+    if(trayPay){
+      trayPay.textContent=payBusy?'Opening secure checkout…':info.trayLabel;
+      trayPay.disabled=payBusy||!info.enabled;
+      trayPay.setAttribute('aria-disabled',trayPay.disabled?'true':'false');
+    }
     if(payNote){
-      if(note){payNote.textContent=note;payNote.hidden=false}else{payNote.textContent='';payNote.hidden=true}
+      if(info.note){payNote.textContent=info.note;payNote.hidden=false}else{payNote.textContent='';payNote.hidden=true}
     }
   }
   var baseRenderSummary=renderSummary;
@@ -672,7 +797,7 @@
         throw res.d||{};
       }).catch(function(d){
         payBusy=false;updatePay();
-        var msg=(d&&d.message)||'Something went wrong starting secure checkout. Please try again, or email keefer@northpeakrecovery.com.';
+        var msg=(d&&d.message)||'Something went wrong starting secure checkout. Please try again, or email paul@northpeakrecovery.com.';
         if(d&&d.error==='invalid'&&d.fields)msg='Please check your name, email, phone, and the consent box, then try again.';
         if(err)err.textContent=msg;
       });
@@ -701,10 +826,7 @@
 
   function applyUrlSelection(){
     var q=new URLSearchParams(location.search);
-    if(q.get('paid')==='1'&&paidBanner){
-      paidBanner.hidden=false;
-      try{paidBanner.focus({preventScroll:true})}catch(e){}
-    }
+    if(q.get('paid')==='1')renderPaidBanner();
     var pkg=(q.get('pkg')||'').toLowerCase();
     var adds=(q.get('addons')||'').split(',').map(function(s){return s.trim().toLowerCase()}).filter(Boolean);
     if(!pkg&&!adds.length)return false;
@@ -736,8 +858,19 @@
     return true;
   }
 
+  if(trayPay)trayPay.addEventListener('click',function(){
+    focusPayPath();
+  });
+  if(trayCall)trayCall.addEventListener('click',function(){
+    focusCallPath();
+  });
+  if(kickoffCall)kickoffCall.addEventListener('change',renderSummary);
+  if(callBtn)callBtn.addEventListener('click',function(){clearFormPath()});
+  if(payBtn)payBtn.addEventListener('click',function(){clearFormPath()});
+
   if(demandOut)demandOut.textContent=String(extraCount());
   applyAddonFilters();
   renderSummary();
-  if(applyUrlSelection()&&location.hash!=='#book-with-keefer'&&new URLSearchParams(location.search).get('paid')!=='1'){scrollToId('book-with-keefer')}
+  if(applyUrlSelection()&&location.hash!=='#book-intake-call'&&new URLSearchParams(location.search).get('paid')!=='1'){scrollToId('book-intake-call')}
+  else if(new URLSearchParams(location.search).get('paid')==='1')renderPaidBanner();
 })();
