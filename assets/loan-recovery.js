@@ -7,12 +7,16 @@
   var root=document.body;
   if(!root.classList.contains('lender'))return;
 
+  var API_BASE='https://northpeak-forms.aged-field-fe53.workers.dev';
+  var SUBMIT_PATH='/api/submissions';
+
   var state={core:null,addons:{}};
   var tray=document.getElementById('lr-tray');
   var traySel=document.getElementById('lr-tray-sel');
   var trayTotal=document.getElementById('lr-tray-total');
   var live=document.getElementById('lr-live-summary');
   var bookTotal=document.getElementById('lr-book-total');
+  var bookNotes=document.getElementById('lr-book-notes');
   var emailBtn=document.getElementById('lr-email-btn');
   var bookBtn=document.getElementById('lr-book-btn');
   var bookLive=document.getElementById('lr-booking-live');
@@ -22,6 +26,7 @@
   var copyStatus=document.getElementById('lr-copy-status');
   var formSel=document.getElementById('lr-form-selection');
   var demandExtra=document.querySelector('[data-demand-extra]');
+  var demandOut=document.getElementById('lr-demand-extra-out');
 
   function money(n){return '$'+Number(n).toLocaleString('en-US')}
   function scrollToId(id){
@@ -33,6 +38,15 @@
   function selectedTier(card){
     if(!card)return null;
     return card.querySelector('.lr-pill.is-on')||card.querySelector('.lr-pill');
+  }
+  function extraCount(){
+    return Math.max(0,Math.min(20,parseInt((demandExtra&&demandExtra.value)||'0',10)||0));
+  }
+  function setExtra(n){
+    n=Math.max(0,Math.min(20,n));
+    if(demandExtra)demandExtra.value=String(n);
+    if(demandOut)demandOut.textContent=String(n);
+    if(n>0)setAddon('demand',true);else renderSummary();
   }
   function addonInfo(id){
     var el=addonEl(id);if(!el)return null;
@@ -53,7 +67,7 @@
       }
     }
     if(id==='demand'){
-      var extra=Math.max(0,parseInt((demandExtra&&demandExtra.value)||'0',10)||0);
+      var extra=extraCount();
       price=299+(extra*99);
       if(extra)label=name+' (+'+extra+' extra notice'+(extra===1?'':'s')+')';
     }
@@ -89,19 +103,31 @@
     if(sel.hourly)line+=' · hourly work quoted after intake';
     return line;
   }
+  function fieldVal(id){
+    var el=document.getElementById(id);
+    return el?String(el.value||'').trim():'';
+  }
   function summaryText(){
     var sel=selection();
     var lines=['North Peak Recovery — loan recovery selection',''];
-    var name=(document.getElementById('lr-name')||{}).value||'';
-    var contact=(document.getElementById('lr-contact')||{}).value||'';
-    var st=document.getElementById('lr-state');
+    var name=fieldVal('l-n');
+    var email=fieldVal('l-e');
+    var phone=fieldVal('l-p');
+    var company=fieldVal('l-co');
+    var st=document.getElementById('l-st');
     var stateName=st&&st.value?st.options[st.selectedIndex].text:'';
-    var sit=(document.getElementById('lr-situation')||{}).value||'';
+    var bal=fieldVal('l-a');
+    var status=fieldVal('l-s');
+    var details=fieldVal('l-d');
     if(name)lines.push('Name: '+name);
-    if(contact)lines.push('Email or phone: '+contact);
+    if(company)lines.push('Company: '+company);
+    if(email)lines.push('Email: '+email);
+    if(phone)lines.push('Phone: '+phone);
     if(stateName)lines.push('Property state: '+stateName);
-    if(sit)lines.push('Loan balance / situation: '+sit);
-    if(name||contact||stateName||sit)lines.push('');
+    if(bal)lines.push('Approx. balance: '+bal);
+    if(status)lines.push('Loan status: '+status);
+    if(details)lines.push('Notes: '+details);
+    if(name||company||email||phone||stateName||bal||status||details)lines.push('');
     if(sel.core)lines.push('Core package: '+sel.core.name+' ('+money(sel.core.price)+(sel.contingency?' upfront + contingency':'')+')');
     else if(sel.skip)lines.push('Core package: Add-ons / hourly only (skipped core package)');
     else lines.push('Core package: none selected');
@@ -115,18 +141,59 @@
     lines.push('North Peak Recovery is not a law firm and does not provide legal advice, court filings, or legal representation.');
     return lines.join('\n');
   }
+  function bookingHref(text){
+    if(!KEEFER_BOOKING_URL)return '';
+    var url=KEEFER_BOOKING_URL;
+    var join=url.indexOf('?')>=0?'&':'?';
+    return url+join+'notes='+encodeURIComponent(text||summaryText());
+  }
+  function mailHref(text){
+    return 'mailto:keefer@northpeakrecovery.com?subject='+encodeURIComponent('Loan recovery file review — package selection')+'&body='+encodeURIComponent(text||summaryText());
+  }
+  function applyBookingLinks(){
+    var text=summaryText();
+    var booked=bookingHref(text);
+    var mail=mailHref(text);
+    document.querySelectorAll('.lr-book-link').forEach(function(a){
+      if(booked){
+        a.setAttribute('href',booked);
+        a.setAttribute('target','_blank');
+        a.setAttribute('rel','noopener');
+      }else if(a.getAttribute('data-fallback')==='mail'){
+        a.setAttribute('href',mail);
+        a.removeAttribute('target');
+      }else{
+        a.setAttribute('href',a.getAttribute('data-anchor')||'#book-with-keefer');
+        a.removeAttribute('target');
+      }
+    });
+    if(emailBtn)emailBtn.setAttribute('href',mail);
+    if(bookBtn&&booked)bookBtn.setAttribute('href',booked);
+    if(KEEFER_BOOKING_URL&&embed&&!embed.dataset.ready){
+      embed.hidden=false;
+      embed.innerHTML='<iframe title="Pick a time with Keefer" src="'+KEEFER_BOOKING_URL.replace(/"/g,'')+'" loading="lazy"></iframe>';
+      embed.dataset.ready='1';
+    }
+  }
   function renderSummary(){
     var sel=selection();
     var html='';
-    if(sel.core)html+='<p><strong>Core package:</strong> '+sel.core.name+'</p>';
-    else if(sel.skip)html+='<p><strong>Core package:</strong> Add-ons / hourly only</p>';
-    else html+='<p>No package selected yet. You can still book a free file review.</p>';
-    if(sel.addons.length){
-      html+='<p><strong>Add-ons:</strong></p><ul>'+sel.addons.map(function(a){return '<li>'+a.label+'</li>'}).join('')+'</ul>';
+    if(!sel.core&&!sel.skip&&!sel.addons.length){
+      html='<p class="lr-sum-empty">No package selected yet. You can still book a free file review.</p>';
+    }else{
+      if(sel.core)html+='<div class="lr-sum-row"><span>'+sel.core.name+'</span><span>'+money(sel.core.price)+(sel.contingency?' + cont.':'')+'</span></div>';
+      else if(sel.skip)html+='<div class="lr-sum-row"><span>Add-ons / hourly only</span><span>—</span></div>';
+      sel.addons.forEach(function(a){
+        html+='<div class="lr-sum-row"><span>'+a.label+'</span><span>'+(a.hourly?'Hourly':money(a.price)+(a.plus?'+':''))+'</span></div>';
+      });
     }
     if(live)live.innerHTML=html;
     var tot=totalLine(sel);
     if(bookTotal)bookTotal.textContent=tot;
+    if(bookNotes){
+      var n=notes(sel);
+      bookNotes.textContent=n.length?n.join(' · '):'Public rates. Nothing is charged on this page.';
+    }
     if(traySel){
       if(sel.core)traySel.textContent=sel.core.name+(sel.addons.length?' + '+sel.addons.length+' add-on'+(sel.addons.length===1?'':'s'):'');
       else if(sel.skip)traySel.textContent='Add-ons / hourly only'+(sel.addons.length?' · '+sel.addons.length+' selected':'');
@@ -138,23 +205,7 @@
     document.body.classList.toggle('lr-tray-on',!!(tray&&!tray.hidden));
     var text=summaryText();
     if(formSel)formSel.value=text;
-    var details=document.getElementById('l-d');
-    if(details&&!details.dataset.touched){
-      details.value=text;
-    }
-    var mail='mailto:keefer@northpeakrecovery.com?subject='+encodeURIComponent('Loan recovery file review — package selection')+'&body='+encodeURIComponent(text);
-    if(emailBtn)emailBtn.setAttribute('href',mail);
-    if(KEEFER_BOOKING_URL){
-      var url=KEEFER_BOOKING_URL;
-      var join=url.indexOf('?')>=0?'&':'?';
-      var booked=url+join+'notes='+encodeURIComponent(text);
-      if(bookBtn)bookBtn.setAttribute('href',booked);
-      if(embed&&!embed.dataset.ready){
-        embed.hidden=false;
-        embed.innerHTML='<iframe title="Pick a time with Keefer" src="'+url.replace(/"/g,'')+'" loading="lazy"></iframe>';
-        embed.dataset.ready='1';
-      }
-    }
+    applyBookingLinks();
   }
   function setCore(id,scroll){
     if(state.core===id)state.core=null;else state.core=id;
@@ -175,10 +226,18 @@
   }
   function setAddon(id,on){
     state.addons[id]=!!on;
-    var el=addonEl(id);if(el)el.classList.toggle('is-selected',!!on);
-    var box=document.querySelector('[data-addon-check="'+id+'"]');
-    if(box)box.checked=!!on;
+    var el=addonEl(id);
+    if(el){
+      el.classList.toggle('is-selected',!!on);
+      el.setAttribute('aria-checked',on?'true':'false');
+    }
     renderSummary();
+  }
+  function toggleAddon(id){
+    setAddon(id,!state.addons[id]);
+  }
+  function isStopTarget(t){
+    return !!(t.closest('[data-stop], details, summary, a, button, input, select, textarea, label'));
   }
 
   document.querySelectorAll('[data-select-core]').forEach(function(btn){
@@ -190,25 +249,43 @@
       setCore(id,false);
     });
   });
-  document.querySelectorAll('[data-addon-check]').forEach(function(box){
-    box.addEventListener('change',function(){setAddon(box.getAttribute('data-addon-check'),box.checked)});
+  document.querySelectorAll('.lr-addon, .lr-mini').forEach(function(card){
+    card.setAttribute('role','checkbox');
+    card.setAttribute('tabindex','0');
+    card.setAttribute('aria-checked','false');
+    card.addEventListener('click',function(e){
+      if(isStopTarget(e.target) && !e.target.classList.contains('lr-check'))return;
+      toggleAddon(card.getAttribute('data-addon'));
+    });
+    card.addEventListener('keydown',function(e){
+      if(e.key===' '||e.key==='Enter'){
+        if(e.target!==card)return;
+        e.preventDefault();
+        toggleAddon(card.getAttribute('data-addon'));
+      }
+    });
   });
   document.querySelectorAll('.lr-pill').forEach(function(pill){
-    pill.addEventListener('click',function(){
+    pill.addEventListener('click',function(e){
+      e.preventDefault();
+      e.stopPropagation();
       var card=pill.closest('.lr-addon');if(!card)return;
       card.querySelectorAll('.lr-pill').forEach(function(p){p.classList.toggle('is-on',p===pill)});
       setAddon(card.getAttribute('data-addon'),true);
     });
   });
-  if(demandExtra)demandExtra.addEventListener('input',function(){
-    if((parseInt(demandExtra.value,10)||0)>0)setAddon('demand',true);else renderSummary();
+  document.querySelectorAll('[data-step]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      setExtra(extraCount()+(parseInt(btn.getAttribute('data-step'),10)||0));
+    });
   });
-  ['lr-name','lr-contact','lr-state','lr-situation'].forEach(function(id){
-    var el=document.getElementById(id);if(el)el.addEventListener('input',renderSummary);
-    if(el)el.addEventListener('change',renderSummary);
+  ['l-n','l-e','l-p','l-co','l-st','l-a','l-s','l-d'].forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    el.addEventListener('input',renderSummary);
+    el.addEventListener('change',renderSummary);
   });
-  var details=document.getElementById('l-d');
-  if(details)details.addEventListener('input',function(){details.dataset.touched='1'});
   if(copyBtn)copyBtn.addEventListener('click',function(){
     var text=summaryText();
     function done(){if(copyStatus)copyStatus.textContent='Selection summary copied.'}
@@ -221,14 +298,47 @@
     }
   });
   var trayCta=document.getElementById('lr-tray-cta');
-  if(trayCta)trayCta.addEventListener('click',function(e){e.preventDefault();renderSummary();scrollToId('book-with-keefer')});
+  if(trayCta)trayCta.addEventListener('click',function(e){
+    if(KEEFER_BOOKING_URL)return;
+    e.preventDefault();renderSummary();scrollToId('book-with-keefer');
+  });
   document.querySelectorAll('a[href="#book-with-keefer"],a[href="#package-builder"]').forEach(function(a){
     a.addEventListener('click',function(e){
+      if(KEEFER_BOOKING_URL && a.classList.contains('lr-book-link'))return;
       var id=a.getAttribute('href').slice(1);
       if(!document.getElementById(id))return;
       e.preventDefault();renderSummary();scrollToId(id);
     });
   });
+
+  var form=document.querySelector('form.lead');
+  if(form){
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var err=form.querySelector('.err');if(err)err.textContent='';
+      renderSummary();
+      if(!form.checkValidity()){form.reportValidity();return}
+      var btn=form.querySelector('[type=submit]');
+      var btnText=btn?btn.textContent:'Send Selection & Book Call with Keefer';
+      if(btn){btn.disabled=true;btn.textContent='Sending…'}
+      var fd=new FormData(form);
+      fd.append('source','northpeak');
+      fd.append('page',location.pathname);
+      fetch(API_BASE+SUBMIT_PATH,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){
+        return {ok:r.ok};
+      }).then(function(res){
+        if(!res.ok)throw 0;
+        var t=document.createElement('div');t.className='thanks';t.setAttribute('role','status');t.tabIndex=-1;
+        var extra=KEEFER_BOOKING_URL?'<p><a class="lr-btn lr-btn-primary lr-book-link" data-fallback="mail" href="'+bookingHref()+'">Book a time with Keefer</a></p>':'<p><a class="lr-btn lr-btn-primary" href="'+mailHref()+'">Email this selection to Keefer</a></p>';
+        t.innerHTML='<h3>Thank you. Keefer has your selection.</h3><p>He will review the file notes and follow up about the free 15-minute intake call. A written agreement is required before any paid work begins.</p>'+extra;
+        form.replaceWith(t);t.focus();
+        applyBookingLinks();
+      }).catch(function(){
+        if(btn){btn.disabled=false;btn.textContent=btnText}
+        if(err)err.textContent='Something went wrong sending this. Please try again, or email keefer@northpeakrecovery.com.';
+      });
+    });
+  }
 
   if(KEEFER_BOOKING_URL){
     if(bookLive)bookLive.hidden=false;
@@ -237,5 +347,6 @@
     if(bookLive)bookLive.hidden=true;
     if(bookEmail)bookEmail.hidden=false;
   }
+  if(demandOut)demandOut.textContent=String(extraCount());
   renderSummary();
 })();

@@ -21,7 +21,7 @@ LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 12 9l5 8 4-6 9 
 
 def ld_tag(obj): return '<script type="application/ld+json">'+json.dumps(obj,separators=(',',':'),ensure_ascii=False)+'</script>'
 
-def page(path,title,desc,body,cls='',canonical=True,robots=None,ld=(),extra_js=(),footer_tagline=None,footer_disclaimer=None):
+def page(path,title,desc,body,cls='',canonical=True,robots=None,ld=(),extra_js=(),footer_tagline=None,footer_disclaimer=None,stylesheet='/assets/site.css',head_extra='',header=None,footer=None,load_site_js=True):
     nav=[('/how-it-works/','How it works'),('/what-are-surplus-funds/','Surplus funds'),('/states/','States'),('/faq/','FAQ'),('/about/','About'),('/beware-of-scams/','Avoid scams')]
     navh=''.join(f'<li><a href="{h}">{t}</a></li>' for h,t in nav)
     robots_tag=f'<meta name="robots" content="{html.escape(robots)}">' if robots else ''
@@ -29,21 +29,24 @@ def page(path,title,desc,body,cls='',canonical=True,robots=None,ld=(),extra_js=(
     tagline=footer_tagline or 'Helping former owners find surplus funds after a foreclosure or tax sale, nationwide.'
     disclaimer=footer_disclaimer or 'North Peak Recovery is not a law firm and is not a government agency. Legal work is performed by independent licensed attorneys. You can always file a claim yourself, at no cost.'
     extra=''.join(f'<script src="{src}"></script>' for src in extra_js)
+    header_html=header or f'''<header class="site"><div class="wrap nav"><a class="logo" href="/">{LOGO} North Peak Recovery</a>
+<nav aria-label="Main"><ul>{navh}</ul></nav></div></header>'''
+    footer_html=footer or f'''<footer class="site"><div class="wrap grid g3">
+<div><strong>North Peak Recovery</strong><br>{tagline}<br>1873 West Traverse Parkway, Suite E 521<br>Lehi, Utah 84043</div>
+<div><a href="/check-my-funds/">Check my funds</a><br><a href="/states/">State guides</a><br><a href="/beware-of-scams/">How to avoid scams</a><br><a href="/loan-recovery/">For private lenders</a></div>
+<div><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/disclosures/">Disclosures</a><p class="small" style="color:#cfd8e6">{disclaimer}</p></div>
+</div></footer>'''
+    site_js='<script src="/assets/site.js"></script>' if load_site_js else ''
     doc=f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
 {canon_tag}{robots_tag}<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
-<link rel="stylesheet" href="/assets/site.css">
+{head_extra}<link rel="stylesheet" href="{stylesheet}">
 <script type="application/ld+json">{LD}</script>{"".join(ld_tag(x) for x in ld)}
 </head><body class="{cls}"><a class="skip" href="#main">Skip to content</a>
-<header class="site"><div class="wrap nav"><a class="logo" href="/">{LOGO} North Peak Recovery</a>
-<nav aria-label="Main"><ul>{navh}</ul></nav></div></header>
+{header_html}
 <main id="main">{body}</main>
-<footer class="site"><div class="wrap grid g3">
-<div><strong>North Peak Recovery</strong><br>{tagline}<br>1873 West Traverse Parkway, Suite E 521<br>Lehi, Utah 84043</div>
-<div><a href="/check-my-funds/">Check my funds</a><br><a href="/states/">State guides</a><br><a href="/beware-of-scams/">How to avoid scams</a><br><a href="/loan-recovery/">For private lenders</a></div>
-<div><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/disclosures/">Disclosures</a><p class="small" style="color:#cfd8e6">{disclaimer}</p></div>
-</div></footer><script src="/assets/site.js"></script>{extra}</body></html>'''
+{footer_html}{site_js}{extra}</body></html>'''
     if BASE: doc=doc.replace('href="/','href="'+BASE+'/').replace('src="/','src="'+BASE+'/').replace('<html lang="en">','<html lang="en" data-base="'+BASE+'">')
     d=os.path.join(ROOT,path.strip('/')) if path not in ('/','/404.html') else ROOT
     os.makedirs(d,exist_ok=True)
@@ -197,41 +200,71 @@ simple('/beware-of-scams/','How to avoid surplus funds scams | North Peak Recove
  '''<div class="grid g2"><div><h2>Warning signs</h2><ul><li>Asking for money upfront to “release” your funds</li><li>Asking for your Social Security number or bank login just to check</li><li>Pretending to be a court, county or government agency</li><li>Pressure to sign today, or refusing to show you the agreement</li><li>Won’t tell you the amount or who holds it</li></ul></div>
 <div><h2>How to verify anyone, including us</h2><ol><li>Ask which office holds the funds and the case or sale number.</li><li>Call that office yourself using a number from its official website.</li><li>Read any agreement fully. You should see the fee in writing.</li><li>Remember you can usually file on your own for free.</li></ol><p>If you got a letter or call about surplus funds and aren’t sure, we’re happy to help you check, even if you never work with us.</p></div></div>''')
 
+
 def loan_scope(incl, excl, extra=''):
     ih=''.join(f'<li>{x}</li>' for x in incl)
     eh=''.join(f'<li>{x}</li>' for x in excl)
-    return (f'<details class="lr-scope"><summary>View full scope &amp; exclusions</summary>'
+    return (f'<details class="lr-scope" data-stop><summary>View full scope &amp; exclusions ▾</summary>'
             f'<div class="incl"><h4>What’s included</h4><ul>{ih}</ul></div>'
             f'<div class="excl"><h4>Not included</h4><ul>{eh}</ul></div>{extra}</details>')
 
 def loan_addon_scope(incl, excl, extra=''):
     ih=''.join(f'<li>{x}</li>' for x in incl)
     eh=''.join(f'<li>{x}</li>' for x in excl)
-    return (f'<details class="lr-scope"><summary>Details &amp; exclusions</summary>'
+    return (f'<details class="lr-scope" data-stop><summary>Scope &amp; exclusions ▾</summary>'
             f'<div class="incl"><h4>What’s included</h4><ul>{ih}</ul></div>'
             f'<div class="excl"><h4>Not included</h4><ul>{eh}</ul></div>{extra}</details>')
+
+def price_html(amount, modifier):
+    return f'<p class="pkg-price"><span class="pkg-amt">{amount}</span><span class="pkg-mod">{modifier}</span></p>'
 
 LOAN_COMPLIANCE=('Not a law firm. North Peak Recovery does not provide legal advice, court filings, or legal representation. '
  'Document preparation includes a disclaimer that the client’s attorney should review before execution or recording. '
  'Lawsuits, statutory foreclosure notices that a trustee or licensed attorney must issue, and enforcement are handled by licensed attorneys. '
  'Attorney fees, court costs, and third-party costs are separate.')
 
+LOAN_FONTS='''<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+'''
+LOAN_NAV=''.join(f'<li><a href="{h}">{t}</a></li>' for h,t in [('/how-it-works/','How it works'),('/what-are-surplus-funds/','Surplus funds'),('/states/','States'),('/faq/','FAQ'),('/about/','About'),('/beware-of-scams/','Avoid scams')])
+LOAN_HEADER=f'''<header class="lr-header"><div class="lr-wrap lr-nav"><a class="lr-logo" href="/">{LOGO} North Peak Recovery</a>
+<nav aria-label="Main"><ul>{LOAN_NAV}<li><a href="/loan-recovery/" aria-current="page">Loan Recovery</a></li></ul></nav>
+<a class="lr-btn lr-btn-primary lr-header-cta lr-book-link" data-anchor="#book-with-keefer" href="#book-with-keefer">Book with Keefer</a></div></header>'''
+LOAN_FOOTER='''<footer class="lr-footer"><div class="lr-wrap lr-footer-grid">
+<div><strong>North Peak Recovery</strong><br>Helping private and hard money lenders recover stalled business-purpose real estate loans, and helping former owners find surplus funds after a foreclosure or tax sale, nationwide.<br>1873 West Traverse Parkway, Suite E 521<br>Lehi, Utah 84043</div>
+<div><a href="/check-my-funds/">Check my funds</a><br><a href="/states/">State guides</a><br><a href="/beware-of-scams/">How to avoid scams</a><br><a href="/loan-recovery/">For private lenders</a></div>
+<div><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/disclosures/">Disclosures</a><p class="small">North Peak Recovery is not a law firm and is not a government agency. We do not provide legal advice, court filings, or legal representation. Legal work is performed by independent licensed attorneys. You can always file a surplus-funds claim yourself, at no cost.</p></div>
+</div></footer>'''
+
 def loan_recovery_body():
-    return f'''<div class="hero lr-hero"><div class="wrap">
-<p class="kicker">FOR PRIVATE &amp; HARD MONEY LENDERS · NATIONWIDE</p>
+    ico=lambda d:f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">{d}</svg>'
+    return f'''<div class="lr-hero"><div class="lr-wrap-hero lr-hero-grid">
+<div>
+<p class="lr-hero-kicker">For private &amp; hard money lenders · Nationwide</p>
 <h1>Turn a Stalled Private Real Estate Loan Into a Clear Recovery Plan</h1>
 <p class="lead">Unresponsive borrower, missed payments, or a senior lien threatening your position? Pick a flat-fee starting point or full recovery workflow and walk through your file with Keefer.</p>
-<div class="actions"><a class="btn" href="#book-with-keefer">Book Free 15-Min File Review with Keefer</a> <a class="btn ghost" href="#package-builder">Build Your Recovery Package ↓</a></div>
+<div class="lr-hero-actions"><a class="lr-btn lr-btn-white lr-book-link" data-anchor="#book-with-keefer" href="#book-with-keefer">Book Free 15-Min File Review</a> <a class="lr-btn lr-btn-ghost-light" href="#package-builder">Build Your Package ↓</a></div>
+</div>
+<aside class="lr-snap" aria-label="How an engagement works">
+<h2>How an engagement works</h2>
+<ol>
+<li><span class="n">01</span><div><strong>File Review</strong><span>Note, deed of trust or mortgage, guaranties, payment history and title.</span></div></li>
+<li><span class="n">02</span><div><strong>Strategy</strong><span>Workout, payoff negotiation, deed in lieu, foreclosure, or a judgment on guaranties.</span></div></li>
+<li><span class="n">03</span><div><strong>Attorney Action</strong><span>Licensed attorneys handle court filings, statutory notices, and legal representation when needed.</span></div></li>
+<li><span class="n">04</span><div><strong>Resolution</strong><span>Recovery, reporting and close-out, with clear updates throughout.</span></div></li>
+</ol>
+<p class="lr-snap-foot">Direct intake with Keefer Brown · Business-purpose real estate loans nationwide</p>
+</aside>
 </div></div>
-<div class="lr-trust"><div class="wrap"><ul>
-<li>Business-Purpose Real Estate Loans Only</li>
-<li>Transparent Public Pricing</li>
-<li>Free Initial Intake Consult</li>
-<li>Written Agreement Before Work Begins</li>
+<div class="lr-trust"><div class="lr-wrap"><ul>
+<li>{ico('<path d="M4 19V7l8-4 8 4v12"/><path d="M9 19v-6h6v6"/>')}Business-Purpose Real Estate Loans Only</li>
+<li>{ico('<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c.6-1 4.4-1 5 0s-1.2 2-2.5 2-3.2.8-2.5 2 4.4 1 5 0"/>')}Transparent Public Pricing</li>
+<li>{ico('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>')}Free Initial Intake Consult</li>
+<li>{ico('<path d="M7 4h8l4 4v12H7z"/><path d="M15 4v4h4M9 13h6M9 16h4"/>')}Written Agreement Before Work Begins</li>
 </ul></div></div>
-<section id="quick-match"><div class="wrap">
+<section id="quick-match" class="lr-section canvas"><div class="lr-wrap">
 <h2>Not Sure Where to Start?</h2>
-<p>Choose the situation that sounds most like your file. We’ll select the matching starting package so you can review the scope and book with Keefer.</p>
+<p class="lr-lead">Choose the situation that sounds most like your file. We’ll select the matching starting package so you can review the scope and book with Keefer.</p>
 <div class="lr-match-grid">
 <button type="button" class="lr-match" data-select-core="full"><span class="lr-match-kicker">Take it off my desk</span><strong>I want someone to take over the whole recovery</strong><span>Selects Full Collections &amp; Recovery Engagement ($699 + contingency)</span></button>
 <button type="button" class="lr-match" data-select-core="limited"><span class="lr-match-kicker">Flat fee, no contingency</span><strong>I want a demand letter + asset check + foreclosure watch, no contingency</strong><span>Selects Limited Flat-Fee Package ($380)</span></button>
@@ -240,85 +273,101 @@ def loan_recovery_body():
 <button type="button" class="lr-match-alt" data-select-core="premium">Prefer a live strategy session? Premium 45-Min Strategy Session ($495)</button>
 </div>
 </div></div></section>
-<section id="package-builder" class="lr-builder"><div class="wrap">
+<section id="package-builder" class="lr-section alt"><div class="lr-wrap">
 <p class="kicker">Package builder</p>
 <h2>Build your recovery package</h2>
-<p>Choose a core package, add a la carte work, or request hourly help outside a package. Fees below are the standard public rates. Every engagement is confirmed in a written agreement before work begins. Basic initial intake consults remain free. Nothing is charged on this page.</p>
+<p class="lr-lead">Choose a core package, add a la carte work, or request hourly help outside a package. Fees below are the standard public rates. Every engagement is confirmed in a written agreement before work begins. Basic initial intake consults remain free. Nothing is charged on this page.</p>
 <div class="lr-step"><p class="lr-step-label">Step 1</p><h3>Pick 1 core package</h3></div>
 <div class="lr-core-grid" role="radiogroup" aria-label="Core package">
-<article class="card pkg lr-core featured" data-core="full" data-name="Full Collections &amp; Recovery Engagement" data-price="699" data-flags="contingency">
+<article class="lr-core featured" data-core="full" data-name="Full Collections &amp; Recovery Engagement" data-price="699" data-flags="contingency">
 <p class="lr-badge">Most Popular</p>
 <p class="pkg-kicker">Core package</p>
 <h3>Full Collections &amp; Recovery Engagement</h3>
-<p class="pkg-price">$699 upfront + contingency</p>
+{price_html('$699','upfront + contingency')}
 <p class="lr-outcome">NPR takes on the file and runs a defined initial recovery workflow toward repayment, forbearance, or settlement.</p>
 <ul class="lr-checks"><li>Document review and debt reconciliation</li><li>Formal demand letter(s) and borrower outreach</li><li>Settlement, payment-plan, and forbearance negotiation</li><li>Payoff calculations and payment administration</li></ul>
-<button type="button" class="btn lr-select" data-select-core="full" aria-pressed="false">Select This Package</button>
 {loan_scope(
  ['Document review and debt reconciliation','Recovery strategy','Standard public-records background/asset check','Formal demand letter(s) by email and certified mail','Direct borrower outreach and structured follow-up','Settlement, payment-plan, and forbearance negotiation','Drafting of settlement or repayment agreements','Payoff calculations','Payment administration and distribution','Case records and client updates'],
  ['Lawsuits, court filings, legal representation, or attorney, court, or third-party costs','County recordings or lien filings (NOIs, UCCs, deeds of trust, releases), billed separately','Expanded or comprehensive multi-state background tiers or unapproved paid data pulls','Foreclosure prosecution','Litigation packages','Open-ended work beyond the defined engagement or after resolution or termination (additional work is quoted separately or billed hourly)'],
  '<p><strong>Pricing:</strong> $699 upfront plus contingency: 25% on recoveries of $50,000+; standard tiers for smaller balances are 30% for $25,000–$50,000, 40% for $10,000–$25,000, and 50% at $10,000 or less, plus 50% of any recovery above original principal (15% on select principal-only structures).</p>')}
+<button type="button" class="lr-btn lr-btn-primary lr-select" data-select-core="full" aria-pressed="false">Select This Package</button>
 </article>
-<article class="card pkg lr-core" data-core="limited" data-name="Limited Flat-Fee Package" data-price="380">
+<article class="lr-core" data-core="limited" data-name="Limited Flat-Fee Package" data-price="380">
 <p class="pkg-kicker">Core package</p>
 <h3>Limited Flat-Fee Package</h3>
-<p class="pkg-price">$380 flat · no contingency</p>
+{price_html('$380','flat · no contingency')}
 <p class="lr-outcome">Front-end investigation, one formal demand, and senior foreclosure monitoring, without ongoing collection management.</p>
 <ul class="lr-checks"><li>Public-records asset and background check</li><li>Title/lien position check</li><li>One formal demand letter</li><li>12-month foreclosure watch</li></ul>
-<button type="button" class="btn lr-select" data-select-core="limited" aria-pressed="false">Select This Package</button>
 {loan_scope(
  ['Public-records asset and background check on borrower/guarantors','Title/lien position check','One formal demand letter','12-month foreclosure watch with surplus-claim preparation','Written findings'],
  ['Negotiation or settlement handling','Accepting or distributing payments','Ongoing collection follow-up','A custom recovery strategy','Lawsuits or legal counsel'],
  '<p class="small">Clients can upgrade to Full Engagement under a separate agreement. The $380 is not credited unless stated.</p>')}
+<button type="button" class="lr-btn lr-btn-primary lr-select" data-select-core="limited" aria-pressed="false">Select This Package</button>
 </article>
-<article class="card pkg lr-core" data-core="research" data-name="Research-Only Package" data-price="220">
+<article class="lr-core" data-core="research" data-name="Research-Only Package" data-price="220">
 <p class="pkg-kicker">Core package</p>
 <h3>Research-Only Package</h3>
-<p class="pkg-price">$220 flat · no contingency</p>
+{price_html('$220','flat · no contingency')}
 <p class="lr-outcome">Front-end due diligence so a lender can see where they stand before deciding next steps.</p>
 <ul class="lr-checks"><li>Public-records asset and background check</li><li>Title/lien position check</li><li>Written findings</li><li>Recommended next steps</li></ul>
-<button type="button" class="btn lr-select" data-select-core="research" aria-pressed="false">Select This Package</button>
 {loan_scope(
  ['Public-records asset and background check','Title/lien position check','Written findings','Recommended next steps'],
  ['Demand letter','Foreclosure watch','Negotiation','Any collection outreach or follow-up'])}
+<button type="button" class="lr-btn lr-btn-primary lr-select" data-select-core="research" aria-pressed="false">Select This Package</button>
 </article>
-<article class="card pkg lr-core" data-core="premium" data-name="Premium Consult / Deal Review &amp; Strategy Session" data-price="495">
+<article class="lr-core" data-core="premium" data-name="Premium Consult / Deal Review &amp; Strategy Session" data-price="495">
 <p class="pkg-kicker">Core package</p>
 <h3>Premium Consult / Deal Review &amp; Strategy Session</h3>
-<p class="pkg-price">$495 flat</p>
+{price_html('$495','flat')}
 <p class="lr-outcome">A structured 45-minute strategy call and written action plan. Basic initial intake consults remain free.</p>
 <ul class="lr-checks"><li>45-minute review of documents, balance, and lien position</li><li>Borrower profile, deadlines, and recovery options</li><li>Written recovery strategy afterward</li></ul>
-<button type="button" class="btn lr-select" data-select-core="premium" aria-pressed="false">Select This Package</button>
 {loan_scope(
  ['The 45-minute review call','A written recovery strategy afterward'],
  ['Demand letters','Background searches','Filings','Borrower contact','Negotiation','Ongoing follow-up','Legal advice'],
  '<p class="small">A structured 45-minute strategy call covering the loan documents, balance, collateral/lien position, borrower profile, deadlines, and recovery options, followed by a written action plan. Basic initial intake consults remain free.</p>')}
+<button type="button" class="lr-btn lr-btn-primary lr-select" data-select-core="premium" aria-pressed="false">Select This Package</button>
 </article>
 </div>
 <button type="button" class="lr-skip" data-select-core="skip" aria-pressed="false">Add-Ons / Hourly Only (Skip Core Package)</button>
 <div class="lr-step"><p class="lr-step-label">Step 2</p><h3>Optional add-ons / a la carte</h3></div>
-<p>Order these on their own, or alongside a core package when the file needs a specific notice, report, filing, or counsel-ready packet.</p>
+<p class="lr-lead">Order these on their own, or alongside a core package when the file needs a specific notice, report, filing, or counsel-ready packet.</p>
 <div class="lr-addon-grid">
-<article class="card pkg lr-addon" data-addon="demand" data-name="Standalone Demand Letter" data-price="299">
-<label class="lr-addon-head"><input type="checkbox" data-addon-check="demand"><span><strong>Standalone Demand Letter</strong><span class="pkg-price">$299 <span class="small">+$99 per additional recipient or second/final notice</span></span></span></label>
+<article class="lr-addon" data-addon="demand" data-name="Standalone Demand Letter" data-price="299">
+<span class="lr-check" aria-hidden="true"></span>
+<p class="pkg-kicker">Add-on</p>
+<h3>Standalone Demand Letter</h3>
+{price_html('$299','+$99 per additional recipient or second/final notice')}
 <p>A third-party, default-compliant commercial demand letter on NPR letterhead, built from the governing loan documents and tailored to city, county, and state requirements, to establish default, preserve notice/cure records, and build a documented third-party paper trail.</p>
-<label class="lr-extra" for="lr-demand-extra">Additional recipients or second/final notices</label>
-<input id="lr-demand-extra" type="number" min="0" max="20" value="0" inputmode="numeric" data-demand-extra>
+<div class="lr-stepper" data-stop>
+<span>Additional recipients / notices:</span>
+<div class="lr-stepper-ctrl">
+<button type="button" data-step="-1" aria-label="Decrease additional recipients or notices">−</button>
+<output id="lr-demand-extra-out" class="lr-step-val">0</output>
+<button type="button" data-step="1" aria-label="Increase additional recipients or notices">+</button>
+</div>
+<input id="lr-demand-extra" type="hidden" value="0" data-demand-extra>
+</div>
 {loan_addon_scope(
  ['Demand letter sent by email and certified mail','Delivery/notice record for the file','A copy for client records','Forwarding of any borrower response'],
  ['Follow-up calls or negotiation','Skip tracing or background checks','Settlement drafting','Legal advice or representation','Statutory foreclosure notices that must be issued by a trustee or licensed attorney','Litigation'])}
 </article>
-<article class="card pkg lr-addon" data-addon="nod" data-name="Single Notice of Default / Opportunity to Cure" data-price="299">
-<label class="lr-addon-head"><input type="checkbox" data-addon-check="nod"><span><strong>Single Notice of Default / Opportunity to Cure</strong><span class="pkg-price">$299</span></span></label>
+<article class="lr-addon" data-addon="nod" data-name="Single Notice of Default / Opportunity to Cure" data-price="299">
+<span class="lr-check" aria-hidden="true"></span>
+<p class="pkg-kicker">Add-on</p>
+<h3>Single Notice of Default / Opportunity to Cure</h3>
+{price_html('$299','flat')}
 <p>A contractual default and cure notice drafted from the note’s exact notice and cure clauses (delivery method, required recipients, cure period) with an itemized balance.</p>
 {loan_addon_scope(
  ['The contractual notice prepared and sent per the governing agreement','Proof of delivery'],
  ['Statutory foreclosure notices that a trustee or licensed attorney must issue (in those cases NPR drafts it for them rather than sending directly)','County recording','Acceleration decisions','Foreclosure prosecution','Legal advice'])}
 </article>
-<article class="card pkg lr-addon" data-addon="background" data-name="Public-Records Background &amp; Asset Report" data-tiered="1">
-<label class="lr-addon-head"><input type="checkbox" data-addon-check="background"><span><strong>Public-Records Background &amp; Asset Report</strong><span class="pkg-price">$280 / $450 / $650+</span></span></label>
+<article class="lr-addon" data-addon="background" data-name="Public-Records Background &amp; Asset Report" data-tiered="1">
+<span class="lr-check" aria-hidden="true"></span>
+<p class="pkg-kicker">Add-on</p>
+<h3>Public-Records Background &amp; Asset Report</h3>
+{price_html('$280','from · $280 / $450 / $650+')}
 <p>Built only from official government and lawfully public records (no restricted or gated data). Complex or multi-state files are quoted after intake.</p>
-<div class="lr-pills" role="group" aria-label="Background report tier">
+<div class="lr-seg" role="group" aria-label="Background report tier" data-stop>
 <button type="button" class="lr-pill is-on" data-tier="basic" data-price="280" data-label="Basic $280">Basic $280</button>
 <button type="button" class="lr-pill" data-tier="expanded" data-price="450" data-label="Expanded $450">Expanded $450</button>
 <button type="button" class="lr-pill" data-tier="comprehensive" data-price="650" data-plus="1" data-quoted="1" data-label="Comprehensive $650+">Comprehensive $650+</button>
@@ -332,10 +381,13 @@ def loan_recovery_body():
 <div class="pkg-tier"><strong>Comprehensive — $650+</strong>, quoted after intake (multi-state / multi-entity). Everything in Expanded across multiple states and related entities, plus public asset registries (FAA aircraft, Coast Guard vessels, FMCSA, USPTO/FCC, SEC/news public footprint) and a cross-state collectability and gap summary.</div>
 </div>''')}
 </article>
-<article class="card pkg lr-addon" data-addon="recording" data-name="County Recording / Lien &amp; Document Filing" data-tiered="1" data-flags="county">
-<label class="lr-addon-head"><input type="checkbox" data-addon-check="recording"><span><strong>County Recording / Lien &amp; Document Filing</strong><span class="pkg-price">$299+ / $399+ <span class="small">+ county and vendor fees</span></span></span></label>
+<article class="lr-addon" data-addon="recording" data-name="County Recording / Lien &amp; Document Filing" data-tiered="1" data-flags="county">
+<span class="lr-check" aria-hidden="true"></span>
+<p class="pkg-kicker">Add-on</p>
+<h3>County Recording / Lien &amp; Document Filing</h3>
+{price_html('$299+','$299+ / $399+ · + county and vendor fees')}
 <p>Recording lien releases/satisfactions, notices of interest, memorandums, UCC-1/UCC-3 filings, deeds of trust, or assignments (convenience service). Eligibility is checked before quoting. If e-recording isn’t confirmed, mail-in is quoted upfront. If a county rejects an e-recording after payment, NPR switches to mail-in with no added NPR fee.</p>
-<div class="lr-pills" role="group" aria-label="Recording method">
+<div class="lr-seg" role="group" aria-label="Recording method" data-stop>
 <button type="button" class="lr-pill is-on" data-tier="erecording" data-price="299" data-plus="1" data-label="E-Recording $299+">E-Recording $299+</button>
 <button type="button" class="lr-pill" data-tier="mailin" data-price="399" data-plus="1" data-label="Mail-In $399+">Mail-In $399+</button>
 </div>
@@ -343,9 +395,12 @@ def loan_recovery_body():
  ['Submission','Filing tracking','The recorded copy once returned'],
  ['Document drafting (billed under Document Preparation)','Notarization unless separately agreed','Legal advice on filing rights','Enforcement'])}
 </article>
-<article class="card pkg lr-addon" data-addon="docprep" data-name="Document Preparation" data-tiered="1">
-<label class="lr-addon-head"><input type="checkbox" data-addon-check="docprep"><span><strong>Document Preparation</strong><span class="pkg-price">$300 / $450 / $650+</span></span></label>
-<div class="lr-pills" role="group" aria-label="Document preparation tier">
+<article class="lr-addon" data-addon="docprep" data-name="Document Preparation" data-tiered="1">
+<span class="lr-check" aria-hidden="true"></span>
+<p class="pkg-kicker">Add-on</p>
+<h3>Document Preparation</h3>
+{price_html('$300','from · $300 / $450 / $650+')}
+<div class="lr-seg" role="group" aria-label="Document preparation tier" data-stop>
 <button type="button" class="lr-pill is-on" data-tier="standard" data-price="300" data-label="Standard $300">Standard $300</button>
 <button type="button" class="lr-pill" data-tier="customized" data-price="450" data-label="Customized $450">Customized $450</button>
 <button type="button" class="lr-pill" data-tier="complex" data-price="650" data-plus="1" data-quoted="1" data-label="Complex $650+">Complex $650+</button>
@@ -359,9 +414,12 @@ def loan_recovery_body():
 <div class="pkg-tier"><strong>Complex or secured — $650+</strong>, quoted after intake. Deeds of trust, modifications, or multi-party/state-specific recorded instruments.</div>
 </div>''')}
 </article>
-<article class="card pkg lr-addon" data-addon="litigation" data-name="Litigation &amp; Attorney Handoff Packages" data-tiered="1">
-<label class="lr-addon-head"><input type="checkbox" data-addon-check="litigation"><span><strong>Litigation &amp; Attorney Handoff Packages</strong><span class="pkg-price">$580+ / $750+</span></span></label>
-<div class="lr-pills" role="group" aria-label="Litigation package tier">
+<article class="lr-addon" data-addon="litigation" data-name="Litigation &amp; Attorney Handoff Packages" data-tiered="1">
+<span class="lr-check" aria-hidden="true"></span>
+<p class="pkg-kicker">Add-on</p>
+<h3>Litigation &amp; Attorney Handoff Packages</h3>
+{price_html('$580+','$580+ / $750+')}
+<div class="lr-seg" role="group" aria-label="Litigation package tier" data-stop>
 <button type="button" class="lr-pill is-on" data-tier="handoff" data-price="580" data-plus="1" data-quoted="1" data-label="Attorney Handoff $580+">Attorney Handoff $580+</button>
 <button type="button" class="lr-pill" data-tier="full" data-price="750" data-plus="1" data-quoted="1" data-label="Full Litigation $750+">Full Litigation $750+</button>
 </div>
@@ -377,81 +435,81 @@ def loan_recovery_body():
 </div>
 <h3 class="lr-subhead">Smaller repeatable add-ons</h3>
 <div class="lr-mini-grid">
-<label class="card lr-mini" data-addon="mech" data-name="Mechanic’s Lien Filing" data-price="299" data-plus="1" data-flags="county"><input type="checkbox" data-addon-check="mech"><span><strong>Mechanic’s Lien Filing $299+</strong><span class="small">What’s included: Filing coordination and submission. Not included: Legal verification of statutory deadlines/validity and enforcement.</span></span></label>
-<label class="card lr-mini" data-addon="contract" data-name="Contract / Lease Business Review" data-price="170" data-plus="1" data-quoted="1"><input type="checkbox" data-addon-check="contract"><span><strong>Contract / Lease Business Review $170+</strong><span class="small">What’s included: Business and financial risk review of a contract or lease. Not included: A legal review or legal opinion.</span></span></label>
-<label class="card lr-mini" data-addon="title" data-name="Standalone Title / Lien Position Check" data-price="150"><input type="checkbox" data-addon-check="title"><span><strong>Standalone Title / Lien Position Check $150</strong><span class="small">What’s included: Review of available records to identify lien position and senior encumbrances. Not included: A title insurance commitment or attorney title opinion.</span></span></label>
-<label class="card lr-mini" data-addon="watch" data-name="Standalone Foreclosure Watch" data-price="150"><input type="checkbox" data-addon-check="watch"><span><strong>Standalone Foreclosure Watch $150 (12 mo)</strong><span class="small">What’s included: Monitoring of a senior foreclosure with sale alerts and surplus-claim preparation. Not included: Attorney-required court filings or appearances.</span></span></label>
-<label class="card lr-mini" data-addon="payoff" data-name="Standalone Payoff Statement" data-price="150"><input type="checkbox" data-addon-check="payoff"><span><strong>Standalone Payoff Statement $150</strong><span class="small">What’s included: Itemized payoff calculation and statement. Not included: Negotiation or collection outreach.</span></span></label>
+<article class="lr-mini" data-addon="mech" data-name="Mechanic’s Lien Filing" data-price="299" data-plus="1" data-flags="county"><span class="lr-check" aria-hidden="true"></span>{price_html('$299+','Mechanic’s Lien Filing')}<p class="small">What’s included: Filing coordination and submission. Not included: Legal verification of statutory deadlines/validity and enforcement.</p></article>
+<article class="lr-mini" data-addon="contract" data-name="Contract / Lease Business Review" data-price="170" data-plus="1" data-quoted="1"><span class="lr-check" aria-hidden="true"></span>{price_html('$170+','Contract / Lease Business Review')}<p class="small">What’s included: Business and financial risk review of a contract or lease. Not included: A legal review or legal opinion.</p></article>
+<article class="lr-mini" data-addon="title" data-name="Standalone Title / Lien Position Check" data-price="150"><span class="lr-check" aria-hidden="true"></span>{price_html('$150','Standalone Title / Lien Position Check')}<p class="small">What’s included: Review of available records to identify lien position and senior encumbrances. Not included: A title insurance commitment or attorney title opinion.</p></article>
+<article class="lr-mini" data-addon="watch" data-name="Standalone Foreclosure Watch" data-price="150"><span class="lr-check" aria-hidden="true"></span>{price_html('$150','Standalone Foreclosure Watch · 12 mo')}<p class="small">What’s included: Monitoring of a senior foreclosure with sale alerts and surplus-claim preparation. Not included: Attorney-required court filings or appearances.</p></article>
+<article class="lr-mini" data-addon="payoff" data-name="Standalone Payoff Statement" data-price="150"><span class="lr-check" aria-hidden="true"></span>{price_html('$150','Standalone Payoff Statement')}<p class="small">What’s included: Itemized payoff calculation and statement. Not included: Negotiation or collection outreach.</p></article>
 </div>
 <div id="hourly" class="lr-hourly">
 <h3 class="lr-subhead">Hourly rates</h3>
 <p>Outside a package, work is billed in 15-minute increments, only with a written estimate and client approval beforehand.</p>
 <div class="lr-hourly-grid">
-<label class="card lr-mini" data-addon="hourly-admin" data-name="Ancillary / admin work ($95/hr)" data-hourly="1"><input type="checkbox" data-addon-check="hourly-admin"><span><strong>Ancillary / admin work · $95/hr</strong><span class="small">Document gathering, public records requests, mailings, routine status tracking.</span></span></label>
-<label class="card lr-mini" data-addon="hourly-focused" data-name="Focused recovery work ($195/hr)" data-hourly="1"><input type="checkbox" data-addon-check="hourly-focused"><span><strong>Focused recovery work · $195/hr</strong><span class="small">Targeted negotiation support, custom research beyond a package, counsel or title coordination.</span></span></label>
+<article class="lr-mini" data-addon="hourly-admin" data-name="Ancillary / admin work ($95/hr)" data-hourly="1"><span class="lr-check" aria-hidden="true"></span>{price_html('$95/hr','Ancillary / admin work')}<p class="small">Document gathering, public records requests, mailings, routine status tracking.</p></article>
+<article class="lr-mini" data-addon="hourly-focused" data-name="Focused recovery work ($195/hr)" data-hourly="1"><span class="lr-check" aria-hidden="true"></span>{price_html('$195/hr','Focused recovery work')}<p class="small">Targeted negotiation support, custom research beyond a package, counsel or title coordination.</p></article>
 </div></div>
 </div></section>
-<aside class="lr-compliance" aria-label="Legal disclosure"><div class="wrap"><p><strong>Not a law firm.</strong> {LOAN_COMPLIANCE[len("Not a law firm. "):]}</p></div></aside>
-<section id="how-it-works"><div class="wrap"><h2>How it works</h2><div class="grid g4">
-<div class="card"><div class="step">1</div><h3>File review</h3><p>Note, deed of trust or mortgage, guaranties, payment history and title.</p></div>
-<div class="card"><div class="step">2</div><h3>Strategy</h3><p>Options: workout, payoff negotiation, deed in lieu, foreclosure, or a judgment on guaranties.</p></div>
-<div class="card"><div class="step">3</div><h3>Attorney action</h3><p>When litigation or enforcement is needed, licensed attorneys in the property’s state handle court filings, statutory foreclosure notices that must come from counsel or a trustee, and legal representation.</p></div>
-<div class="card"><div class="step">4</div><h3>Resolution</h3><p>Recovery, reporting and close-out, with clear updates throughout.</p></div></div>
+<section id="how-it-works" class="lr-section canvas"><div class="lr-wrap"><h2>How it works</h2><div class="lr-how">
+<div class="lr-how-card"><div class="step">01</div><h3>File review</h3><p>Note, deed of trust or mortgage, guaranties, payment history and title.</p></div>
+<div class="lr-how-card"><div class="step">02</div><h3>Strategy</h3><p>Options: workout, payoff negotiation, deed in lieu, foreclosure, or a judgment on guaranties.</p></div>
+<div class="lr-how-card"><div class="step">03</div><h3>Attorney action</h3><p>When litigation or enforcement is needed, licensed attorneys in the property’s state handle court filings, statutory foreclosure notices that must come from counsel or a trustee, and legal representation.</p></div>
+<div class="lr-how-card"><div class="step">04</div><h3>Resolution</h3><p>Recovery, reporting and close-out, with clear updates throughout.</p></div></div>
 <p class="small" style="margin-top:1rem">We work with lenders on business-purpose loans secured by investment real estate. We don’t contact consumers on behalf of creditors. North Peak Recovery is not a law firm. We do not provide legal advice, court filings, or legal representation. Enforcement is handled by licensed attorneys.</p></div></section>
-<section id="book-with-keefer" class="lender-band"><div class="wrap">
+<section id="book-with-keefer" class="lr-section alt"><div class="lr-wrap">
+<p class="kicker">Intake</p>
 <h2>Book with Keefer</h2>
-<p>Share the selection you built, add a few optional details, and request a free initial intake consult. Keefer will walk through the file before any paid work begins.</p>
-<div class="lr-book grid g2">
-<div class="card lr-summary-card">
+<p class="lr-lead">Share the selection you built, add a few file details, and request a free initial intake consult. Keefer will walk through the file before any paid work begins.</p>
+<div class="lr-book">
+<div class="lr-form-card" id="intake">
+<form class="lead" novalidate>
+<input type="hidden" name="form" value="loan-recovery"><input type="hidden" name="selection" id="lr-form-selection" value="">
+<div class="hp" aria-hidden="true"><label>Company<input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
+<div class="lr-form-grid">
+<div class="lr-field"><label for="l-n">Your name</label><input id="l-n" name="name" required autocomplete="name"></div>
+<div class="lr-field"><label for="l-e">Email</label><input id="l-e" name="email" type="email" required autocomplete="email"></div>
+<div class="lr-field"><label for="l-p">Phone</label><input id="l-p" name="phone" type="tel" autocomplete="tel"></div>
+<div class="lr-field"><label for="l-st">Property state</label><select id="l-st" name="state" required>{state_options()}</select></div>
+<div class="lr-field"><label for="l-a">Approx. balance</label><input id="l-a" name="balance" inputmode="numeric"></div>
+<div class="lr-field"><label for="l-s">Loan status</label><select id="l-s" name="loan_status"><option>Past due</option><option>Matured, unpaid</option><option>In foreclosure</option><option>Post-sale deficiency</option><option>Other</option></select></div>
+<div class="lr-field full"><label for="l-co">Company / lending entity</label><input id="l-co" name="lending_entity" autocomplete="organization"></div>
+<div class="lr-field full"><label for="l-d">Notes</label><textarea id="l-d" name="details" rows="3" placeholder="Anything else Keefer should know about the file?"></textarea></div>
+</div>
+<div class="check"><label><input type="checkbox" name="consent" value="yes" required><span>I confirm this is a business-purpose loan and agree to be contacted about it.</span></label></div>
+<p class="err" aria-live="polite"></p>
+<button class="lr-btn lr-btn-primary lr-btn-block" type="submit">Send Selection &amp; Book Call with Keefer</button>
+<p class="small lr-form-help">Confidential. Your current package selection is attached automatically. Nothing is charged on this page.</p>
+</form>
+</div>
+<aside class="lr-sum-card">
+<p class="lr-sum-kicker">Live selection</p>
 <h3>Your selection</h3>
-<div id="lr-live-summary" class="lr-live-summary" aria-live="polite"><p>No package selected yet. You can still book a free file review.</p></div>
-<p class="lr-est" id="lr-book-total">Estimated upfront: —</p>
-<button type="button" class="btn ghost" id="lr-copy">Copy Selection Summary</button>
-<p class="small" id="lr-copy-status" aria-live="polite"></p>
-<div class="lr-optional">
-<label for="lr-name">Name <span class="small">(optional)</span></label><input id="lr-name" name="lr_name" autocomplete="name">
-<label for="lr-contact">Email or phone <span class="small">(optional)</span></label><input id="lr-contact" name="lr_contact" autocomplete="email">
-<label for="lr-state">Property state <span class="small">(optional)</span></label><select id="lr-state">{state_options()}</select>
-<label for="lr-situation">Loan balance / situation <span class="small">(optional)</span></label><input id="lr-situation" name="lr_situation" maxlength="180" placeholder="e.g. $185,000 matured, borrower unresponsive">
-</div>
-</div>
-<div class="card lr-book-card">
-<h3>Talk through the file with Keefer</h3>
-<p>Free initial intake consult. A written agreement is required before any paid work begins.</p>
+<div id="lr-live-summary" class="lr-live-summary" aria-live="polite"><p class="lr-sum-empty">No package selected yet. You can still book a free file review.</p></div>
+<p class="lr-sum-total" id="lr-book-total">Estimated upfront: —</p>
+<p class="lr-sum-notes" id="lr-book-notes">Public rates. Nothing is charged on this page.</p>
+<div class="lr-next"><p>What happens next</p><ol><li>Keefer reviews your file notes</li><li>Free 15-min intake call</li><li>Written agreement before work starts</li></ol></div>
 <div id="lr-booking-live" hidden>
-<p><a class="btn" id="lr-book-btn" href="#book-with-keefer">Pick a Time with Keefer — Free Initial Intake Consult</a></p>
+<p><a class="lr-btn lr-btn-white lr-btn-block lr-book-link" id="lr-book-btn" data-fallback="mail" href="#book-with-keefer">Pick a Time with Keefer — Free Initial Intake Consult</a></p>
 <div id="lr-book-embed" class="lr-book-embed" hidden></div>
 </div>
 <div id="lr-booking-email">
-<p><a class="btn" id="lr-email-btn" href="mailto:keefer@northpeakrecovery.com">Email This Selection &amp; Request a Time with Keefer</a></p>
-<p class="small">Opens your email app with the selected package, estimated total, and any optional details already filled in.</p>
+<p><a class="lr-btn lr-btn-white lr-btn-block" id="lr-email-btn" href="mailto:keefer@northpeakrecovery.com">Email This Selection &amp; Request a Time with Keefer</a></p>
+<p class="small" style="color:#94A3B8">Opens your email app with the selected package, estimated total, and file details already filled in.</p>
 </div>
-</div>
-</div>
-<div id="submit" class="lr-intake">
-<h3>Or submit a loan for review</h3>
-<p>Confidential. Your current package selection is attached automatically.</p>
-<form class="lead card" novalidate><input type="hidden" name="form" value="loan-recovery"><input type="hidden" name="selection" id="lr-form-selection" value="">
-<label for="l-n">Your name</label><input id="l-n" name="name" required autocomplete="name"><label for="l-co">Company / lending entity</label><input id="l-co" name="company">
-<label for="l-e">Email</label><input id="l-e" name="email" type="email" required autocomplete="email"><label for="l-p">Phone</label><input id="l-p" name="phone" type="tel" autocomplete="tel">
-<label for="l-st">Property state</label><select id="l-st" name="state" required>{state_options()}</select>
-<label for="l-a">Unpaid principal balance (approx.)</label><input id="l-a" name="balance" inputmode="numeric">
-<label for="l-s">Loan status</label><select id="l-s" name="loan_status"><option>Past due</option><option>Matured, unpaid</option><option>In foreclosure</option><option>Post-sale deficiency</option><option>Other</option></select>
-<label for="l-d">Anything else we should know?</label><textarea id="l-d" name="details" rows="3"></textarea>
-<div class="check"><label><input type="checkbox" name="consent" value="yes" required><span>I confirm this is a business-purpose loan and agree to be contacted about it.</span></label></div>
-<p class="err" aria-live="polite"></p><button class="btn" type="submit">Submit for review</button></form>
+<p class="lr-copy-row"><button type="button" id="lr-copy">Copy Selection Summary</button></p>
+<p class="small" id="lr-copy-status" aria-live="polite" style="color:#94A3B8"></p>
+</aside>
 </div>
 </div></section>
+<aside class="lr-compliance" aria-label="Legal disclosure"><div class="lr-wrap"><p class="callout"><strong>Not a law firm.</strong> {LOAN_COMPLIANCE[len("Not a law firm. "):]}</p></div></aside>
 <div class="lr-tray" id="lr-tray" hidden>
-<div class="wrap lr-tray-inner">
+<div class="lr-wrap lr-tray-inner">
 <div class="lr-tray-copy"><p id="lr-tray-sel">No package selected yet</p><p id="lr-tray-total" class="lr-tray-total">Estimated upfront: —</p></div>
-<a class="btn" id="lr-tray-cta" href="#book-with-keefer">Book Your Call with Keefer (With This Selection)</a>
+<a class="lr-btn lr-book-link" id="lr-tray-cta" data-anchor="#book-with-keefer" href="#book-with-keefer">Book Your Call with Keefer</a>
 </div></div>'''
 
 page('/loan-recovery/','Private loan recovery for lenders | North Peak Recovery',LOAN_DESC,
 loan_recovery_body(),'lender',ld=(LOAN_LD,),extra_js=('/assets/loan-recovery.js',),
-footer_tagline='Helping private and hard money lenders recover stalled business-purpose real estate loans, and helping former owners find surplus funds after a foreclosure or tax sale, nationwide.',
-footer_disclaimer='North Peak Recovery is not a law firm and is not a government agency. We do not provide legal advice, court filings, or legal representation. Legal work is performed by independent licensed attorneys. You can always file a surplus-funds claim yourself, at no cost.')
+stylesheet='/assets/loan-recovery.css',head_extra=LOAN_FONTS,header=LOAN_HEADER,footer=LOAN_FOOTER,load_site_js=False)
 
 legal=lambda t:t
 simple('/privacy/','Privacy Policy | North Peak Recovery','How we collect and use information.','Privacy Policy',legal(f'<p>We collect the information you submit (name, contact details, property details) to research and respond to your inquiry. We do not sell your personal information. We use service providers (e.g., hosting, CRM) to operate. Phone and text contact happens only with your consent; reply STOP to opt out.</p>'))
