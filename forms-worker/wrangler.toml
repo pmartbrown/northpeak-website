@@ -19,7 +19,7 @@ routes = [
 # northpeakrecovery.com apex (Google Workspace MX must stay in place).
 # FROM must be a domain already authorized for send_email (summit-rei.com).
 send_email = [
-  { name = "SEND_EMAIL", destination_address = "paul@northpeakrecovery.com" }
+  { name = "SEND_EMAIL", allowed_destination_addresses = ["paul@northpeakrecovery.com", "admin@northpeakrecovery.com", "keefer@northpeakrecovery.com"] }
 ]
 
 [vars]
@@ -28,4 +28,4 @@ FROM_ADDR = "forms@summit-rei.com"
 # Square: SQUARE_ACCESS_TOKEN and SQUARE_WEBHOOK_SIGNATURE_KEY are encrypted Worker secrets.
 SQUARE_LOCATION_ID = "L7DX9847CPN19"
 # Comma-separated extra recipients for PAID order notices (only verified destinations allowed on SEND_EMAIL).
-PAID_ORDER_CC = ""
+PAID_ORDER_CC = "admin@northpeakrecovery.com"

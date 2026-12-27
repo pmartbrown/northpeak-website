@@ -13,7 +13,7 @@ const FORMS = {
   c: "Check my funds",
   "consultation-post-sale": "Free consultation (after a sale)",
   "consultation-pre-sale": "Free consultation (before a sale)",
-  "loan-recovery": "Loan recovery file review",
+  "loan-recovery": "Loan recovery intake",
   "map-modal": "Homepage map check"
 };
 const EMAIL_RE = /^[^\s@<>"(),;:]+@[^\s@<>"(),;:]+\.[A-Za-z]{2,}$/;
@@ -117,7 +117,7 @@ const SQUARE_BASE = "https://connect.squareup.com";
 const SQUARE_VERSION = "2025-10-16";
 const SQUARE_WEBHOOK_URL = "https://northpeakrecovery.com/api/square-webhook";
 const PAID_REDIRECT = "https://northpeakrecovery.com/loan-recovery/?paid=1";
-const KEEFER_EMAIL = "keefer@northpeakrecovery.com";
+const PAID_REDIRECT_STRATEGY = "https://northpeakrecovery.com/loan-recovery/?paid=1&strategy=1";
 
 // Fixed-price catalog, mirroring /loan-recovery/ exactly (dollars).
 const LR_PACKAGES = {
@@ -126,7 +126,7 @@ const LR_PACKAGES = {
   full: { name: "Full Recovery Package (upfront fee; contingency billed only on recovery)", price: 699 }
 };
 const LR_STRATEGY = { name: "45-Min Strategy Session & Written Action Plan", price: 495 };
-const QUOTE_MSG = "requires a quick review and quote — please use Send Selection & Book Free 15-Min Call instead of paying online.";
+const QUOTE_MSG = "requires a quick review and quote — please use Schedule 15 Min Free Call instead of paying online.";
 
 function lrHasCore(pkg) {
   return pkg === "essential" || pkg === "plus" || pkg === "full";
@@ -273,7 +273,7 @@ function e164(phone) {
 
 async function handleCheckout(request, env, origin) {
   if (!env.SQUARE_ACCESS_TOKEN || !env.SQUARE_LOCATION_ID) {
-    return json({ ok: false, error: "unavailable", message: "Online payment is not available right now. Please send your selection to Keefer instead." }, 503, origin);
+    return json({ ok: false, error: "unavailable", message: "Online payment is not available right now. Please send your selection to our team instead." }, 503, origin);
   }
   let body = {};
   const ct = request.headers.get("Content-Type") || "";
@@ -304,6 +304,7 @@ async function handleCheckout(request, env, origin) {
   const loanStatus = line(body.loan_status, 80);
   const notes = line(body.notes ?? body.details, 1500);
   const consent = line(body.consent, 10);
+  const kickoffCall = body.kickoff_call === true || body.kickoff_call === "true" || body.kickoff_call === "1" || body.kickoff_call === "yes";
 
   const fields = [];
   if (name.length < 1) fields.push("name");
@@ -339,6 +340,7 @@ async function handleCheckout(request, env, origin) {
     loanStatus ? "Status: " + loanStatus : "",
     "Items: " + summary,
     "Total: $" + (totalCents / 100).toFixed(2),
+    priced.strategy ? "Strategy prep call: required after payment" : (kickoffCall ? "Kickoff call requested: yes" : ""),
     notes ? "Notes: " + notes : ""
   ].filter(Boolean);
   const note = noteParts.join(" | ").slice(0, 500);
@@ -362,7 +364,7 @@ async function handleCheckout(request, env, origin) {
       note
     },
     checkout_options: {
-      redirect_url: PAID_REDIRECT,
+      redirect_url: priced.strategy ? PAID_REDIRECT_STRATEGY : PAID_REDIRECT,
       ask_for_shipping_address: false
     },
     pre_populated_data: pre,
@@ -373,7 +375,7 @@ async function handleCheckout(request, env, origin) {
   const r = await squareFetch(env, "POST", "/v2/online-checkout/payment-links", payload);
   const link = r.data && r.data.payment_link;
   if (!r.ok || !link || !link.url) {
-    return json({ ok: false, error: "square", message: "Could not start secure checkout. Please try again, or send your selection to Keefer." }, 502, origin);
+    return json({ ok: false, error: "square", message: "Could not start secure checkout. Please try again, or send your selection to our team." }, 502, origin);
   }
   return json({ ok: true, checkoutUrl: link.url, orderId: link.order_id, paymentLinkId: link.id, totalCents }, 200, origin);
 }
@@ -457,6 +459,8 @@ async function handleSquareWebhook(request, env) {
     noteField(note, "Balance") ? "Approx. balance: " + noteField(note, "Balance") : "",
     noteField(note, "Status") ? "Loan status: " + noteField(note, "Status") : "",
     noteField(note, "Notes") ? "Notes: " + noteField(note, "Notes") : "",
+    noteField(note, "Kickoff call requested") ? "Kickoff call requested: " + noteField(note, "Kickoff call requested") : "",
+    noteField(note, "Strategy prep call") ? "Strategy prep call: " + noteField(note, "Strategy prep call") : "",
     "",
     "Items:",
     ...(lines.length ? lines : ["(line items unavailable)"]),
@@ -479,7 +483,7 @@ async function handleSquareWebhook(request, env) {
   } catch (e) {
     return new Response("email failed", { status: 500 });
   }
-  // Keefer gets a copy only once his address is a verified destination allowed on the binding.
+  // Extra paid-order copies go only to verified destinations allowed on the binding.
   const extra = String(env.PAID_ORDER_CC || "").split(",").map((s) => s.trim()).filter(Boolean);
   for (const addr of extra) {
     if (addr.toLowerCase() === String(to).toLowerCase()) continue;

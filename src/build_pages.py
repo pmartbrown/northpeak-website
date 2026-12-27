@@ -15,7 +15,7 @@ LD=json.dumps({"@context":"https://schema.org","@graph":[
   "description":"Helping former owners find surplus funds after a foreclosure or tax sale, nationwide.",
   "address":{"@type":"PostalAddress","streetAddress":"1873 West Traverse Parkway, Suite E 521","addressLocality":"Lehi","addressRegion":"UT","postalCode":"84043","addressCountry":"US"},
   "areaServed":"US",
-  "founder":[{"@type":"Person","name":"Paul Brown","jobTitle":"Co-Founder"},{"@type":"Person","name":"Keefer Brown","jobTitle":"Co-Founder"}]},
+  "founder":[{"@type":"Person","name":"Paul Brown","jobTitle":"Co-Founder"}]},
  {"@type":"WebSite","@id":SITE+"/#website","name":"North Peak Recovery","url":SITE+"/","publisher":{"@id":SITE+"/#org"},"inLanguage":"en-US"}]},separators=(',',':'))
 LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 12 9l5 8 4-6 9 16z" fill="#1f6f5c"/><circle cx="25" cy="7" r="3.5" fill="#f2b544"/></svg>'
 
@@ -190,7 +190,7 @@ for s in STATES:
 simple('/about/','About | North Peak Recovery','Who we are and why we do this work.','About North Peak Recovery',
  f'''<div class="grid g2"><div><p>Losing a home is hard. Finding out that some of its value may still be yours can be a real bright spot. North Peak Recovery exists to help people find that money and get it back the right way: patiently, honestly, and with licensed attorneys where the law requires.</p>
 <h2>What we believe</h2><ul><li>You deserve the plain truth, including that you can often file yourself.</li><li>No pressure, no countdown timers, no upfront fees.</li><li>Follow every state’s rules, every time.</li></ul></div>
-<div class="card"><h3>Our team</h3><p><a href="https://askpaulbrown.com/">Paul Brown</a>, Co-Founder<br>Keefer Brown, Co-Founder</p><h3>Attorney partners</h3><p>North Peak Recovery works with many attorney partners, depending on the state and county, so they aren’t listed individually.</p></div></div>''')
+<div class="card"><h3>Our team</h3><p><a href="https://askpaulbrown.com/">Paul Brown</a>, Co-Founder</p><h3>Attorney partners</h3><p>North Peak Recovery works with many attorney partners, depending on the state and county, so they aren’t listed individually.</p></div></div>''')
 
 simple('/faq/','FAQ | North Peak Recovery','Answers to common questions about surplus funds recovery.','Frequently asked questions',faq_html()+'<p style="margin-top:1rem"><a class="btn" href="/check-my-funds/">Start a free check</a></p>',ld=(faq_ld('/faq/'),))
 
@@ -230,7 +230,7 @@ LOAN_FONTS='''<link rel="preconnect" href="https://fonts.googleapis.com"><link r
 LOAN_NAV=''.join(f'<li><a href="{h}">{t}</a></li>' for h,t in [('/how-it-works/','How it works'),('/what-are-surplus-funds/','Surplus funds'),('/states/','States'),('/faq/','FAQ'),('/about/','About'),('/beware-of-scams/','Avoid scams')])
 LOAN_HEADER=f'''<header class="lr-header" id="top"><div class="lr-wrap lr-nav"><a class="lr-logo" href="#top" aria-label="Back to top of Loan Recovery">{LOGO} North Peak Recovery</a>
 <nav aria-label="Main"><ul>{LOAN_NAV}<li><a href="/loan-recovery/" aria-current="page">Loan Recovery</a></li></ul></nav>
-<a class="lr-btn lr-btn-book lr-header-cta lr-book-link" data-anchor="#book-with-keefer" href="#book-with-keefer">Book with Keefer</a></div></header>'''
+<a class="lr-btn lr-btn-book lr-header-cta lr-book-link" data-anchor="#book-intake-call" href="#book-intake-call">Book a free 15-minute intake call</a></div></header>'''
 LOAN_FOOTER='''<footer class="lr-footer"><div class="lr-wrap lr-footer-grid">
 <div><strong>North Peak Recovery</strong><br>Helping private and hard money lenders recover stalled business-purpose real estate loans, and helping former owners find surplus funds after a foreclosure or tax sale, nationwide.<br>1873 West Traverse Parkway, Suite E 521<br>Lehi, Utah 84043</div>
 <div><a href="/check-my-funds/">Check my funds</a><br><a href="/states/">State guides</a><br><a href="/beware-of-scams/">How to avoid scams</a><br><a href="/loan-recovery/">For private lenders</a></div>
@@ -243,18 +243,18 @@ def loan_recovery_body():
 <div>
 <p class="lr-hero-kicker">For private &amp; hard money lenders · Nationwide</p>
 <h1>Turn a Stalled Private Real Estate Loan Into a Clear Recovery Plan</h1>
-<p class="lead">Unresponsive borrower, missed payments, or a senior lien threatening your position? Pick a flat-fee starting point or full recovery workflow and walk through your file with Keefer.</p>
-<div class="lr-hero-actions"><a class="lr-btn lr-btn-book lr-book-link" data-anchor="#book-with-keefer" href="#book-with-keefer">Book Free 15-Min File Review</a> <a class="lr-btn lr-btn-white" href="#package-builder">Build Your Package ↓</a></div>
+<p class="lead">Unresponsive borrower, missed payments, or a senior lien threatening your position? Pick a flat-fee starting point or full recovery workflow and book a free 15-minute intake call.</p>
+<div class="lr-hero-actions"><a class="lr-btn lr-btn-book lr-book-link" data-anchor="#book-intake-call" href="#book-intake-call">Book Free 15-Min Intake Call</a> <a class="lr-btn lr-btn-white" href="#package-builder">Build Your Package ↓</a></div>
 </div>
 <aside class="lr-snap" aria-label="How an engagement works">
 <h2>How an engagement works</h2>
 <ol>
-<li><span class="n">01</span><div><strong>File Review</strong><span>Note, deed of trust or mortgage, guaranties, payment history and title.</span></div></li>
+<li><span class="n">01</span><div><strong>Loan Review</strong><span>Note, deed of trust or mortgage, guaranties, payment history and title.</span></div></li>
 <li><span class="n">02</span><div><strong>Strategy</strong><span>Workout, payoff negotiation, deed in lieu, foreclosure, or a judgment on guaranties.</span></div></li>
 <li><span class="n">03</span><div><strong>Attorney Action</strong><span>Licensed attorneys handle court filings, statutory notices, and legal representation when needed.</span></div></li>
 <li><span class="n">04</span><div><strong>Resolution</strong><span>Recovery, reporting and close-out, with clear updates throughout.</span></div></li>
 </ol>
-<p class="lr-snap-foot">Direct intake with Keefer Brown · Business-purpose real estate loans nationwide</p>
+<p class="lr-snap-foot">Direct intake with our team · Business-purpose real estate loans nationwide</p>
 </aside>
 </div></div>
 <div class="lr-trust"><div class="lr-wrap"><ul>
@@ -265,7 +265,7 @@ def loan_recovery_body():
 </ul></div></div>
 <section id="quick-match" class="lr-section canvas"><div class="lr-wrap">
 <h2>Not Sure Where to Start?</h2>
-<p class="lr-lead">Choose the situation that sounds most like your file. We’ll select the matching starting package so you can review the scope and book with Keefer.</p>
+<p class="lr-lead">Choose the situation that sounds most like your file. We’ll select the matching starting package so you can review the scope and book a free 15-minute intake call.</p>
 <div class="lr-match-grid">
 <button type="button" class="lr-match" data-select-core="full"><span class="lr-match-kicker">Take it off my desk</span><strong>I want someone to take over the whole recovery</strong><span>Selects Full Collections &amp; Recovery Engagement ($699 + contingency)</span></button>
 <button type="button" class="lr-match" data-select-core="limited"><span class="lr-match-kicker">Flat fee, no contingency</span><strong>I want a demand letter + asset check + foreclosure watch, no contingency</strong><span>Selects Limited Flat-Fee Package ($380)</span></button>
@@ -451,15 +451,15 @@ def loan_recovery_body():
 </div></div>
 </div></section>
 <section id="how-it-works" class="lr-section canvas"><div class="lr-wrap"><h2>How it works</h2><div class="lr-how">
-<div class="lr-how-card"><div class="step">01</div><h3>File review</h3><p>Note, deed of trust or mortgage, guaranties, payment history and title.</p></div>
+<div class="lr-how-card"><div class="step">01</div><h3>Loan review</h3><p>Note, deed of trust or mortgage, guaranties, payment history and title.</p></div>
 <div class="lr-how-card"><div class="step">02</div><h3>Strategy</h3><p>Options: workout, payoff negotiation, deed in lieu, foreclosure, or a judgment on guaranties.</p></div>
 <div class="lr-how-card"><div class="step">03</div><h3>Attorney action</h3><p>When litigation or enforcement is needed, licensed attorneys in the property’s state handle court filings, statutory foreclosure notices that must come from counsel or a trustee, and legal representation.</p></div>
 <div class="lr-how-card"><div class="step">04</div><h3>Resolution</h3><p>Recovery, reporting and close-out, with clear updates throughout.</p></div></div>
 <p class="small" style="margin-top:1rem">We work with lenders on business-purpose loans secured by investment real estate. We don’t contact consumers on behalf of creditors. North Peak Recovery is not a law firm. We do not provide legal advice, court filings, or legal representation. Enforcement is handled by licensed attorneys.</p></div></section>
-<section id="book-with-keefer" class="lr-section alt"><div class="lr-wrap">
+<section id="book-intake-call" class="lr-section alt"><div class="lr-wrap">
 <p class="kicker">Intake</p>
-<h2>Book with Keefer</h2>
-<p class="lr-lead">Share the selection you built, add a few file details, and request a free initial intake consult. Keefer will walk through the file before any paid work begins.</p>
+<h2>Book a free 15-minute intake call</h2>
+<p class="lr-lead">Share the selection you built, add a few file details, and request a free initial intake consult. Our team will walk through the loan before any paid work begins.</p>
 <div class="lr-book">
 <div class="lr-form-card" id="intake">
 <form class="lead" novalidate>
@@ -473,27 +473,27 @@ def loan_recovery_body():
 <div class="lr-field"><label for="l-a">Approx. balance</label><input id="l-a" name="balance" inputmode="numeric"></div>
 <div class="lr-field"><label for="l-s">Loan status</label><select id="l-s" name="loan_status"><option>Past due</option><option>Matured, unpaid</option><option>In foreclosure</option><option>Post-sale deficiency</option><option>Other</option></select></div>
 <div class="lr-field full"><label for="l-co">Company / lending entity</label><input id="l-co" name="lending_entity" autocomplete="organization"></div>
-<div class="lr-field full"><label for="l-d">Notes</label><textarea id="l-d" name="details" rows="3" placeholder="Anything else Keefer should know about the file?"></textarea></div>
+<div class="lr-field full"><label for="l-d">Notes</label><textarea id="l-d" name="details" rows="3" placeholder="Anything else our team should know about the loan?"></textarea></div>
 </div>
 <div class="check"><label><input type="checkbox" name="consent" value="yes" required><span>I confirm this is a business-purpose loan and agree to be contacted about it.</span></label></div>
 <p class="err" aria-live="polite"></p>
-<button class="lr-btn lr-btn-book lr-btn-block" type="submit">Send Selection &amp; Book Call with Keefer</button>
+<button class="lr-btn lr-btn-book lr-btn-block" type="submit">Schedule 15 Min Free Call</button>
 <p class="small lr-form-help">Confidential. Your current package selection is attached automatically. Nothing is charged on this page.</p>
 </form>
 </div>
 <aside class="lr-sum-card">
 <p class="lr-sum-kicker">Live selection</p>
 <h3>Your selection</h3>
-<div id="lr-live-summary" class="lr-live-summary" aria-live="polite"><p class="lr-sum-empty">No package selected yet. You can still book a free file review.</p></div>
+<div id="lr-live-summary" class="lr-live-summary" aria-live="polite"><p class="lr-sum-empty">No package selected yet. You can still book a free 15-minute intake call.</p></div>
 <p class="lr-sum-total" id="lr-book-total">Estimated upfront: —</p>
 <p class="lr-sum-notes" id="lr-book-notes">Public rates. Nothing is charged on this page.</p>
-<div class="lr-next"><p>What happens next</p><ol><li>Keefer reviews your file notes</li><li>Free 15-min intake call</li><li>Written agreement before work starts</li></ol></div>
+<div class="lr-next"><p>What happens next</p><ol><li>Our team reviews your loan notes</li><li>Free 15-min intake call</li><li>Written agreement before work starts</li></ol></div>
 <div id="lr-booking-live" hidden>
-<p><a class="lr-btn lr-btn-book lr-btn-block lr-book-link" id="lr-book-btn" data-fallback="mail" href="#book-with-keefer">Pick a Time with Keefer — Free Initial Intake Consult</a></p>
+<p><a class="lr-btn lr-btn-book lr-btn-block lr-book-link" id="lr-book-btn" data-fallback="mail" href="#book-intake-call">Pick a Time — Free 15-Minute Intake Call</a></p>
 <div id="lr-book-embed" class="lr-book-embed" hidden></div>
 </div>
 <div id="lr-booking-email">
-<p><a class="lr-btn lr-btn-book lr-btn-block" id="lr-email-btn" href="mailto:keefer@northpeakrecovery.com">Email This Selection &amp; Request a Time with Keefer</a></p>
+<p><a class="lr-btn lr-btn-book lr-btn-block" id="lr-email-btn" href="mailto:paul@northpeakrecovery.com">Email This Selection &amp; Request a Free 15-Minute Intake Call</a></p>
 <p class="small" style="color:#94A3B8">Opens your email app with the selected package, estimated total, and file details already filled in.</p>
 </div>
 <p class="lr-copy-row"><button type="button" id="lr-copy">Copy Selection Summary</button></p>
@@ -505,7 +505,7 @@ def loan_recovery_body():
 <div class="lr-tray" id="lr-tray" hidden>
 <div class="lr-wrap lr-tray-inner">
 <div class="lr-tray-copy"><p id="lr-tray-sel">No package selected yet</p><p id="lr-tray-total" class="lr-tray-total">Estimated upfront: —</p></div>
-<a class="lr-btn lr-btn-book lr-book-link" id="lr-tray-cta" data-anchor="#book-with-keefer" href="#book-with-keefer">Book Your Call with Keefer</a>
+<a class="lr-btn lr-btn-book lr-book-link" id="lr-tray-cta" data-anchor="#book-intake-call" href="#book-intake-call">Schedule 15 Min Free Call</a>
 </div></div>'''
 
 page('/loan-recovery/','Private loan recovery for lenders | North Peak Recovery',LOAN_DESC,
@@ -540,7 +540,7 @@ PAGES=[('/how-it-works/','How it works','Our simple four-step process for recove
 L=['# North Peak Recovery','','> If your home sold at a foreclosure or tax auction for more than you owed, money may be waiting for you. Free, no-pressure check, nationwide.','',
 'North Peak Recovery (northpeakrecovery.com) helps former owners find surplus funds after a foreclosure or tax sale, nationwide. At a foreclosure or tax sale, the home is sold to pay what was owed. If bidding goes higher than the debt, costs and other liens, the money left over, called surplus funds, overages or excess proceeds, usually belongs to the former owner (or heirs).','',
 '- A free look at public records.','- No upfront fees. If the claim succeeds, the fee comes out of the recovered funds at the rate in the written agreement. If it does not succeed, the owner owes nothing.','- North Peak Recovery never asks for a Social Security number to check.','- You can often file a claim yourself, at no cost, and we will say so when that is the case.','- Some states cap or restrict these fees. We follow the rules where the home was sold.','- Surplus funds guides for all 50 states and DC.','',
-'North Peak Recovery is not a law firm and is not a government agency. Legal work is performed by independent licensed attorneys. Co-founders: Paul Brown and Keefer Brown. Mailing address: 1873 West Traverse Parkway, Suite E 521, Lehi, Utah 84043.','','## Main pages','',f'- [Home]({SITE}/): Surplus funds after a foreclosure or tax sale.']
+'North Peak Recovery is not a law firm and is not a government agency. Legal work is performed by independent licensed attorneys. Co-founder: Paul Brown. Mailing address: 1873 West Traverse Parkway, Suite E 521, Lehi, Utah 84043.','','## Main pages','',f'- [Home]({SITE}/): Surplus funds after a foreclosure or tax sale.']
 L+=[f'- [{t}]({SITE}{u}): {d}' for u,t,d in PAGES]
 L+=[f'- [Full plain-text guide]({SITE}/llms-full.txt): The substance of the main pages in one file: how it works, surplus funds basics, before and after a sale, FAQs, scam warning signs, state notes and disclosures.']
 L+=['','## State guides','']+[f'- [{x["name"]} surplus funds recovery]({SITE}/states/{x["slug"]}/)' for x in STATES]

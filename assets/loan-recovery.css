@@ -566,25 +566,42 @@ a.lr-btn-hero-secondary:visited:hover{
 .lr-footer .small{color:#94A3B8}
 
 /* Tray */
-.lender.lr-tray-on{padding-bottom:120px}
-html:has(body.lr-tray-on){scroll-padding-bottom:120px}
+.lender.lr-tray-on{padding-bottom:132px}
+html:has(body.lr-tray-on){scroll-padding-bottom:132px}
 .lr-tray{
   position:fixed;left:0;right:0;bottom:0;z-index:45;
   background:var(--dark);color:#fff;border-top:1px solid var(--hairline);
   padding:12px 0;
 }
 .lr-tray-inner{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lr-tray-copy{min-width:0;flex:1 1 220px}
 .lr-tray-copy p{margin:0;color:#E2E8F0}
 .lr-tray-total{color:var(--gold);font-weight:700;font-size:14px}
-.lr-tray .lr-btn-book,
-.lr-tray a.lr-btn-book,
-.lr-tray a.lr-btn-book:link,
-.lr-tray a.lr-btn-book:visited{background:#15803D;color:#FFFFFF;border-color:#15803D}
-.lr-tray .lr-btn-book:hover,
-.lr-tray a.lr-btn-book:hover,
-.lr-tray a.lr-btn-book:visited:hover{background:#14532D;color:#FFFFFF;border-color:#14532D}
+.lr-tray-actions{
+  display:flex;gap:10px;align-items:stretch;justify-content:flex-end;
+  flex:1 1 420px;min-width:0;
+}
+.lr-tray-actions .lr-btn{
+  flex:1 1 0;min-width:0;white-space:normal;text-align:center;line-height:1.25;
+  padding:10px 14px;
+}
+.lr-tray .lr-btn-pay,
+.lr-tray .lr-btn-pay:hover{
+  background:#15803D;color:#FFFFFF;border-color:#15803D;
+}
+.lr-tray .lr-btn-pay:hover{background:#14532D;border-color:#14532D}
+.lr-tray .lr-btn-pay:disabled,
+.lr-tray .lr-btn-pay[aria-disabled="true"]{
+  background:#334155;color:#CBD5E1;border-color:#334155;cursor:not-allowed;opacity:1;
+}
+.lr-tray .lr-btn-tray-secondary{
+  background:transparent;color:#FFFFFF;border-color:rgba(255,255,255,0.42);
+}
+.lr-tray .lr-btn-tray-secondary:hover{
+  background:rgba(255,255,255,0.08);color:#FFFFFF;border-color:#FFFFFF;
+}
 
-section[id],#package-builder,#book-with-keefer,#quick-match,#intake,#hourly,#compare-packages,#strategy-session,#core-packages{scroll-margin-top:84px}
+section[id],#package-builder,#book-intake-call,#quick-match,#intake,#hourly,#compare-packages,#strategy-session,#core-packages{scroll-margin-top:84px}
 
 @media(min-width:760px){
   .lr-match-grid{grid-template-columns:repeat(3,1fr)}
@@ -628,7 +645,7 @@ section[id],#package-builder,#book-with-keefer,#quick-match,#intake,#hourly,#com
     white-space:normal;
   }
   .lr-header nav a{padding:4px 0 6px;white-space:nowrap}
-  section[id],#package-builder,#book-with-keefer,#quick-match,#intake,#hourly,#compare-packages,#strategy-session,#core-packages{scroll-margin-top:140px}
+  section[id],#package-builder,#book-intake-call,#quick-match,#intake,#hourly,#compare-packages,#strategy-session,#core-packages{scroll-margin-top:140px}
 }
 @media(max-width:767px){
   .lr-header-cta{
@@ -654,9 +671,14 @@ section[id],#package-builder,#book-with-keefer,#quick-match,#intake,#hourly,#com
   .lr-footer-grid{grid-template-columns:1fr}
   .lr-core,.lr-form-card{padding:20px}
   .pkg-amt{font-size:30px}
+  .lender.lr-tray-on{padding-bottom:188px}
+  html:has(body.lr-tray-on){scroll-padding-bottom:188px}
+  .lr-tray-inner{align-items:stretch}
+  .lr-tray-copy,.lr-tray-actions{flex:1 1 100%;width:100%}
+  .lr-tray-actions{display:grid;grid-template-columns:1fr;gap:8px}
   .lr-tray .lr-btn{width:100%}
   .lr-btn{white-space:normal;text-align:center}
-  section[id],#package-builder,#book-with-keefer,#quick-match,#intake,#hourly,#compare-packages,#strategy-session,#core-packages{scroll-margin-top:148px}
+  section[id],#package-builder,#book-intake-call,#quick-match,#intake,#hourly,#compare-packages,#strategy-session,#core-packages{scroll-margin-top:148px}
   .lr-strategy{grid-template-columns:1fr;padding:20px}
   .lr-strategy h3{font-size:22px}
   .lr-strategy-price{display:block;margin:6px 0 0}
@@ -667,11 +689,35 @@ section[id],#package-builder,#book-with-keefer,#quick-match,#intake,#hourly,#com
 
 /* Square checkout + paid banner + copy link (Dec 2026) */
 .lr-form-actions{display:grid;gap:10px;margin-top:4px}
-.lr-btn-pay{background:var(--emerald);color:#fff;border-color:var(--emerald)}
-.lr-btn-pay:hover{background:var(--emerald-dk);color:#fff;border-color:var(--emerald-dk)}
+.lr-btn-pay{background:#15803D;color:#fff;border-color:#15803D}
+.lr-btn-pay:hover{background:#14532D;color:#fff;border-color:#14532D}
 .lr-btn-pay:disabled,.lr-btn-pay[aria-disabled="true"]{background:#E2E8F0;color:#64748B;border-color:#E2E8F0;cursor:not-allowed}
+.lr-btn-call{background:#fff;color:#0F172A;border-color:#CBD5E1}
+.lr-btn-call:hover{background:#F8FAFC;color:#0F172A;border-color:#94A3B8}
 .lr-pay-note{margin:8px 0 0;color:#7C4A03;background:#FFF7E6;border:1px solid #F1D9A6;border-radius:8px;padding:8px 10px}
+.lr-strategy-prep-note{
+  margin:12px 0 0;padding:10px 12px;border-radius:8px;
+  background:#FFFBEB;border:1px solid #E8D7A8;color:#7C4A03;font-size:13.5px;line-height:1.5;
+}
+.lr-strategy-prep-note[hidden],#lr-kickoff-wrap[hidden]{display:none!important}
+.lr-form-card.is-pay-path{box-shadow:0 0 0 2px #15803D, var(--elev)}
+.lr-form-card.is-call-path{box-shadow:0 0 0 2px #64748B, var(--elev)}
+.lr-btn-pay.is-focus-target,.lr-btn-call.is-focus-target{outline:2px solid #145345;outline-offset:3px}
 .lr-paid-banner{background:#E8F5EE;border-bottom:1px solid #B7DFC8;color:#0F3F34;padding:16px 0;outline:none}
-.lr-paid-banner p{margin:0;font-size:15px;line-height:1.5}
+.lr-paid-banner p{margin:0 0 10px;font-size:15px;line-height:1.5}
+.lr-paid-banner p:last-child{margin-bottom:0}
 .lr-paid-banner a{color:#0F3F34;font-weight:650}
+.lr-paid-banner.is-strategy{background:#ECFDF5;border-bottom-color:#86EFAC}
+.lr-paid-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.lr-paid-banner .lr-btn-pay{min-height:44px}
+.lr-paid-banner .lr-btn-call,
+.lr-paid-banner a.lr-btn-call{
+  background:#fff;color:#0F3F34;border-color:#86A89A;text-decoration:none;
+}
+.lr-paid-banner .lr-btn-call:hover,
+.lr-paid-banner a.lr-btn-call:hover{background:#F8FAFC;color:#0F3F34;border-color:#0F3F34}
 .lr-copy-row span{color:#94A3B8;margin:0 6px}
+@media(max-width:759px){
+  .lr-paid-actions{display:grid}
+  .lr-paid-actions .lr-btn{width:100%}
+}
