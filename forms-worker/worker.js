@@ -1,7 +1,8 @@
 /**
  * North Peak Recovery form backend.
  * POST /api/submissions from northpeakrecovery.com lead forms.
- * Emails the inbox in env.FORM_INBOX after validation and a honeypot check.
+ * Emails the inbox in env.FORM_INBOX after validation, a honeypot check,
+ * and Turnstile verification when env.TURNSTILE_SECRET_KEY is set.
  */
 import { EmailMessage } from "cloudflare:email";
 
@@ -46,14 +47,69 @@ function line(v, max) {
     .slice(0, max);
 }
 
-function allValues(fd, name, maxEach, maxJoin) {
-  return fd
-    .getAll(name)
+function bodyField(body, name) {
+  if (!body || typeof body !== "object") return "";
+  const v = body[name];
+  if (Array.isArray(v)) return v.length ? v[0] : "";
+  return v ?? "";
+}
+
+function bodyAllValues(body, name, maxEach, maxJoin) {
+  if (!body || typeof body !== "object") return "";
+  const raw = body[name];
+  const list = Array.isArray(raw) ? raw : raw == null || raw === "" ? [] : [raw];
+  return list
     .map((v) => line(v, maxEach))
     .filter(Boolean)
     .slice(0, 6)
     .join(", ")
     .slice(0, maxJoin);
+}
+
+async function readSubmissionBody(request) {
+  const ct = request.headers.get("Content-Type") || "";
+  if (ct.includes("application/json")) {
+    const body = await request.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw new Error("body");
+    }
+    return body;
+  }
+  const fd = await request.formData();
+  const body = {};
+  for (const key of fd.keys()) {
+    if (Object.prototype.hasOwnProperty.call(body, key)) continue;
+    const all = fd.getAll(key);
+    body[key] = all.length > 1 ? all : all[0];
+  }
+  return body;
+}
+
+function turnstileTokenFromBody(body) {
+  const raw = bodyField(body, "turnstileToken") || bodyField(body, "cf-turnstile-response");
+  return typeof raw === "string" ? raw.trim() : String(raw ?? "").trim();
+}
+
+async function verifyTurnstile(env, token, ip) {
+  if (typeof token !== "string" || token.length === 0 || token.length > 2048) return false;
+  try {
+    const payload = {
+      secret: env.TURNSTILE_SECRET_KEY,
+      response: token
+    };
+    if (ip) payload.remoteip = ip;
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      signal: AbortSignal.timeout(10_000),
+      body: new URLSearchParams(payload)
+    });
+    if (!r.ok) return false;
+    const result = await r.json();
+    return !!(result && result.success === true);
+  } catch (e) {
+    return false;
+  }
 }
 
 function rateLimited(ip) {
@@ -526,37 +582,45 @@ export default {
       return json({ ok: false, error: "rate" }, 429, origin);
     }
 
-    let fd;
+    let body;
     try {
-      fd = await request.formData();
+      body = await readSubmissionBody(request);
     } catch (e) {
       return json({ ok: false, error: "body" }, 400, origin);
     }
 
     // Honeypot: pretend success, do not email.
-    if (line(fd.get("company"), 200)) {
+    if (line(bodyField(body, "company"), 200)) {
       return json({ ok: true }, 200, origin);
     }
 
-    const form = line(fd.get("form"), 40);
-    const name = line(fd.get("name"), 120);
-    const email = line(fd.get("email"), 200).toLowerCase();
-    const phone = line(fd.get("phone"), 40);
-    const address = line(fd.get("address"), 200);
-    const county = line(fd.get("county"), 80);
-    const state = line(fd.get("state"), 80);
-    const saleYear = line(fd.get("sale_year"), 20);
-    const contactPref = line(fd.get("contact_pref"), 40);
-    const consent = line(fd.get("consent"), 10);
-    const saleType = allValues(fd, "sale_type", 40, 120);
-    const bestTime = allValues(fd, "best_time", 40, 120);
-    const lendingEntity = line(fd.get("lending_entity"), 160);
-    const balance = line(fd.get("balance"), 40);
-    const loanStatus = line(fd.get("loan_status"), 80);
-    const details = line(fd.get("details"), 2000);
-    const selection = line(fd.get("selection"), 4000);
-    const page = line(fd.get("page"), 200);
-    const source = line(fd.get("source"), 40);
+    if (env.TURNSTILE_SECRET_KEY) {
+      const token = turnstileTokenFromBody(body);
+      const verified = token ? await verifyTurnstile(env, token, ip) : false;
+      if (!verified) {
+        return json({ ok: false, error: "Please complete the security check and try again." }, 403, origin);
+      }
+    }
+
+    const form = line(bodyField(body, "form"), 40);
+    const name = line(bodyField(body, "name"), 120);
+    const email = line(bodyField(body, "email"), 200).toLowerCase();
+    const phone = line(bodyField(body, "phone"), 40);
+    const address = line(bodyField(body, "address"), 200);
+    const county = line(bodyField(body, "county"), 80);
+    const state = line(bodyField(body, "state"), 80);
+    const saleYear = line(bodyField(body, "sale_year"), 20);
+    const contactPref = line(bodyField(body, "contact_pref"), 40);
+    const consent = line(bodyField(body, "consent"), 10);
+    const saleType = bodyAllValues(body, "sale_type", 40, 120);
+    const bestTime = bodyAllValues(body, "best_time", 40, 120);
+    const lendingEntity = line(bodyField(body, "lending_entity"), 160);
+    const balance = line(bodyField(body, "balance"), 40);
+    const loanStatus = line(bodyField(body, "loan_status"), 80);
+    const details = line(bodyField(body, "details"), 2000);
+    const selection = line(bodyField(body, "selection"), 4000);
+    const page = line(bodyField(body, "page"), 200);
+    const source = line(bodyField(body, "source"), 40);
     const digits = phone.replace(/\D/g, "").length;
 
     const errors = [];

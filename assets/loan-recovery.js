@@ -21,6 +21,71 @@
 
   var API_BASE='https://northpeak-forms.aged-field-fe53.workers.dev';
   var SUBMIT_PATH='/api/submissions';
+  var TURNSTILE_SITEKEY='0x4AAAAAAHFMHBPH1vXYSbMX';
+  var TURNSTILE_SRC='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  var turnstileLoading=null;
+  function loadTurnstile(){
+    if(window.turnstile&&typeof window.turnstile.render==='function')return Promise.resolve();
+    if(turnstileLoading)return turnstileLoading;
+    turnstileLoading=new Promise(function(resolve,reject){
+      function ready(){return !!(window.turnstile&&typeof window.turnstile.render==='function')}
+      function waitReady(){
+        var n=0;
+        (function tick(){
+          if(ready()){resolve();return}
+          if(++n>100){reject(new Error('turnstile'));return}
+          setTimeout(tick,50);
+        })();
+      }
+      var existing=document.querySelector('script[data-np-turnstile]');
+      if(existing){
+        if(ready()){resolve();return}
+        existing.addEventListener('load',waitReady);
+        existing.addEventListener('error',reject);
+        return;
+      }
+      var s=document.createElement('script');
+      s.src=TURNSTILE_SRC;
+      s.async=true;
+      s.defer=true;
+      s.setAttribute('data-np-turnstile','1');
+      s.onload=waitReady;
+      s.onerror=reject;
+      document.head.appendChild(s);
+    });
+    return turnstileLoading;
+  }
+  function resetTurnstile(form){
+    form._npTurnstileToken='';
+    if(window.turnstile&&form._npTurnstileId!=null){
+      try{window.turnstile.reset(form._npTurnstileId)}catch(e){}
+    }
+  }
+  function mountTurnstile(form){
+    if(!form)return;
+    var wrap=form.querySelector('.np-turnstile');
+    if(!wrap){
+      wrap=document.createElement('div');
+      wrap.className='np-turnstile';
+      wrap.style.margin='.85rem 0 .35rem';
+      var actions=form.querySelector('.lr-form-actions');
+      var btn=form.querySelector('[type=submit]');
+      if(actions)form.insertBefore(wrap,actions);
+      else if(btn)form.insertBefore(wrap,btn);
+      else form.appendChild(wrap);
+    }
+    form._npTurnstileToken=form._npTurnstileToken||'';
+    loadTurnstile().then(function(){
+      if(form._npTurnstileId!=null)return;
+      form._npTurnstileId=window.turnstile.render(wrap,{
+        sitekey:TURNSTILE_SITEKEY,
+        theme:'auto',
+        callback:function(token){form._npTurnstileToken=token||''},
+        'expired-callback':function(){form._npTurnstileToken=''},
+        'error-callback':function(){form._npTurnstileToken=''}
+      });
+    }).catch(function(){});
+  }
 
   var state={core:null,strategy:false,addons:{}};
   var tray=document.getElementById('lr-tray');
@@ -528,29 +593,41 @@
 
   var form=document.querySelector('form.lead');
   if(form){
+    mountTurnstile(form);
     form.addEventListener('submit',function(e){
       e.preventDefault();
       var err=form.querySelector('.err');if(err)err.textContent='';
       renderSummary();
       if(!form.checkValidity()){form.reportValidity();return}
+      var token=form._npTurnstileToken||'';
+      if(!token){
+        if(err)err.textContent='Please complete the quick security check above and try again.';
+        return;
+      }
       var btn=form.querySelector('[type=submit]');
       var btnText=btn?btn.textContent:'Schedule 15 Min Free Call';
       if(btn){btn.disabled=true;btn.textContent='Sending…'}
       var fd=new FormData(form);
       fd.append('source','northpeak');
       fd.append('page',location.pathname);
+      fd.append('turnstileToken',token);
       fetch(API_BASE+SUBMIT_PATH,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){
-        return {ok:r.ok};
+        return r.json().then(function(d){return {ok:r.ok,data:d||{}}}).catch(function(){return {ok:r.ok,data:{}}});
       }).then(function(res){
-        if(!res.ok)throw 0;
+        resetTurnstile(form);
+        if(!res.ok){
+          var msg=(res.data&&typeof res.data.error==='string'&&res.data.error)?res.data.error:'Something went wrong sending this. Please try again, or email paul@northpeakrecovery.com.';
+          throw msg;
+        }
         var t=document.createElement('div');t.className='thanks';t.setAttribute('role','status');t.tabIndex=-1;
         var extra=INTAKE_BOOKING_URL?'<p><a class="lr-btn lr-btn-book lr-book-link" data-fallback="mail" href="'+bookingHref()+'">Book a free 15-minute intake call</a></p>':'<p><a class="lr-btn lr-btn-book" href="'+mailHref()+'">Email this selection to our team</a></p>';
         t.innerHTML='<h3>Thank you. Our team has your selection.</h3><p>Our team will review the loan notes and follow up about the free 15-minute intake call. A written agreement is required before any paid work begins.</p>'+extra;
         form.replaceWith(t);t.focus();
         applyBookingLinks();
-      }).catch(function(){
+      }).catch(function(msg){
+        resetTurnstile(form);
         if(btn){btn.disabled=false;btn.textContent=btnText}
-        if(err)err.textContent='Something went wrong sending this. Please try again, or email paul@northpeakrecovery.com.';
+        if(err)err.textContent=(typeof msg==='string'&&msg)?msg:'Something went wrong sending this. Please try again, or email paul@northpeakrecovery.com.';
       });
     });
   }
