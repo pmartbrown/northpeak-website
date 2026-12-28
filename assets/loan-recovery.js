@@ -75,6 +75,8 @@
       else if(actions)form.insertBefore(wrap,actions);
       else if(btn)form.insertBefore(wrap,btn);
       else form.appendChild(wrap);
+      var errEl=form.querySelector('.err');
+      if(errEl&&wrap.parentNode)wrap.parentNode.insertBefore(errEl,wrap.nextSibling);
     }
     form._npTurnstileToken=form._npTurnstileToken||'';
     loadTurnstile().then(function(){

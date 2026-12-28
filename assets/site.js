@@ -110,6 +110,8 @@ function npMountTurnstile(form){
       if(anchor.parentNode===form)form.insertBefore(wrap,anchor);
       else target.parentNode.insertBefore(wrap,target);
     }else form.appendChild(wrap);
+    var errEl=form.querySelector('.err');
+    if(errEl&&wrap.parentNode)wrap.parentNode.insertBefore(errEl,wrap.nextSibling);
   }
   form._npTurnstileToken=form._npTurnstileToken||'';
   npLoadTurnstile().then(function(){
