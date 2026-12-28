@@ -68,9 +68,11 @@
       wrap=document.createElement('div');
       wrap.className='np-turnstile';
       wrap.style.margin='.85rem 0 .35rem';
+      var err=form.querySelector('.err');
       var actions=form.querySelector('.lr-form-actions');
       var btn=form.querySelector('[type=submit]');
-      if(actions)form.insertBefore(wrap,actions);
+      if(err)form.insertBefore(wrap,err);
+      else if(actions)form.insertBefore(wrap,actions);
       else if(btn)form.insertBefore(wrap,btn);
       else form.appendChild(wrap);
     }
@@ -593,7 +595,7 @@
 
   var form=document.querySelector('form.lead');
   if(form){
-    mountTurnstile(form);
+    try{mountTurnstile(form)}catch(e){}
     form.addEventListener('submit',function(e){
       e.preventDefault();
       var err=form.querySelector('.err');if(err)err.textContent='';

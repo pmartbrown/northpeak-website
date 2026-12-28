@@ -101,8 +101,15 @@ function npMountTurnstile(form){
     wrap.className='np-turnstile';
     wrap.style.margin='.85rem 0 .35rem';
     var btn=form.querySelector('[type=submit]');
-    if(btn)form.insertBefore(wrap,btn);
-    else form.appendChild(wrap);
+    var err=form.querySelector('.err');
+    var target=btn;
+    if(err&&btn&&(err.compareDocumentPosition(btn)&Node.DOCUMENT_POSITION_FOLLOWING))target=err;
+    if(target){
+      var anchor=target;
+      while(anchor.parentNode&&anchor.parentNode!==form)anchor=anchor.parentNode;
+      if(anchor.parentNode===form)form.insertBefore(wrap,anchor);
+      else target.parentNode.insertBefore(wrap,target);
+    }else form.appendChild(wrap);
   }
   form._npTurnstileToken=form._npTurnstileToken||'';
   npLoadTurnstile().then(function(){
@@ -119,7 +126,9 @@ function npMountTurnstile(form){
 function npWire(form){
   npAddHoneypot(form);
   var dialog=form.closest('dialog');
-  if(!dialog||dialog.open)npMountTurnstile(form);
+  if(!dialog||dialog.open){
+    try{npMountTurnstile(form)}catch(e){}
+  }
   var phone=form.querySelector('[name=phone]');
   if(phone){
     phone.addEventListener('input',function(){npSyncConsent(form)});
@@ -167,7 +176,7 @@ if(npLeadForms.length){
     stateIn.value=name;link.href=(document.documentElement.dataset.base||'')+'/states/'+slug+'/';link.textContent='Read the '+name+' guide';
     dlg.showModal();
     var modalForm=dlg.querySelector('form.lead');
-    if(modalForm)npMountTurnstile(modalForm);
+    if(modalForm){try{npMountTurnstile(modalForm)}catch(e){}}
     dlg.querySelector('input[name=name]').focus();}
   document.querySelectorAll('.usmap a[data-state]').forEach(function(a){
     a.addEventListener('click',function(e){e.preventDefault();open(a.dataset.state,a.dataset.name,a.dataset.slug)});
